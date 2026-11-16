@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -24,26 +25,31 @@ function safeJsonLd(data: object): string {
     .replace(/&/g, "\\u0026")
 }
 
+const getPublishedPostBySlug = cache(async (slug: string) => {
+  try {
+    return await prisma.post.findFirst({
+      where: {
+        slug,
+        status: "PUBLISHED",
+      },
+      include: {
+        categories: true,
+        author: true,
+        authorProfile: true,
+        faqs: {
+          orderBy: { sortOrder: "asc" },
+        },
+      },
+    })
+  } catch (err) {
+    console.warn("Database unreachable during blog lookup.", err)
+    return null
+  }
+})
+
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
   const { slug } = await params
-  let post: any = null
-  try {
-    post = await prisma.post.findUnique({
-      where: { slug },
-    })
-    if (!post) {
-      post = await prisma.post.findFirst({
-        where: {
-          OR: [
-            { slug: { startsWith: slug } },
-            { slug: { contains: slug } },
-          ],
-        },
-      })
-    }
-  } catch (err) {
-    console.warn("Database unreachable during metadata generation for blog page.", err)
-  }
+  const post: any = await getPublishedPostBySlug(slug)
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aviatorgameguide.com"
 
@@ -89,17 +95,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
 
   try {
     const [fetchedPost, fetchedSettings] = await Promise.all([
-      prisma.post.findUnique({
-        where: { slug },
-        include: {
-          categories: true,
-          author: true,
-          authorProfile: true,
-          faqs: {
-            orderBy: { sortOrder: "asc" },
-          },
-        },
-      }),
+      getPublishedPostBySlug(slug),
       prisma.globalSettings.findUnique({
         where: { id: "global" },
       }),
@@ -107,25 +103,6 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
 
     post = fetchedPost
     settings = fetchedSettings
-
-    if (!post) {
-      post = await prisma.post.findFirst({
-        where: {
-          OR: [
-            { slug: { startsWith: slug } },
-            { slug: { contains: slug } },
-          ],
-        },
-        include: {
-          categories: true,
-          author: true,
-          authorProfile: true,
-          faqs: {
-            orderBy: { sortOrder: "asc" },
-          },
-        },
-      })
-    }
   } catch (err) {
     console.warn("Database unreachable during build time for blog page.", err)
   }

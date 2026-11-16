@@ -35,10 +35,13 @@ export async function updateBlogRedirectAction({
     throw new Error("Blog post not found.")
   }
 
-  // Validate URL format if enabled
+  // Validate URL format & safe HTTP(S) protocol if enabled
   if (redirectEnabled && redirectUrl) {
     try {
-      new URL(redirectUrl)
+      const parsed = new URL(redirectUrl)
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        throw new Error("Unsafe protocol")
+      }
     } catch {
       throw new Error("Invalid Destination URL format. Must be a valid HTTP/HTTPS URL.")
     }

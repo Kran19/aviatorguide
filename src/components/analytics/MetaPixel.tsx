@@ -10,7 +10,8 @@ interface MetaPixelProps {
 }
 
 export function MetaPixel({ pixelId }: MetaPixelProps) {
-  const activePixelId = (pixelId && pixelId.trim() !== "") ? pixelId.trim() : DEFAULT_META_PIXEL_ID
+  const candidate = pixelId && pixelId.trim() !== "" ? pixelId.trim() : DEFAULT_META_PIXEL_ID
+  const activePixelId = /^\d{5,25}$/.test(candidate) ? candidate : DEFAULT_META_PIXEL_ID
 
   return (
     <>

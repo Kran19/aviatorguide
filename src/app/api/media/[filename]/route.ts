@@ -8,10 +8,10 @@ export async function GET(
   { params }: { params: Promise<{ filename: string }> }
 ) {
   try {
-    const resolvedParams = await params;
+    const resolvedParams = await params
     const filename = resolvedParams.filename
 
-    if (!filename || filename.includes("..") || filename.includes("/")) {
+    if (!filename || filename.includes("..") || filename.includes("/") || filename.includes("\\")) {
       return new NextResponse("Invalid filename", { status: 400 })
     }
 
@@ -25,13 +25,13 @@ export async function GET(
     const fileBuffer = await readFile(filepath)
     const stats = await stat(filepath)
 
-    // Determine content type based on extension
-    const ext = filename.split('.').pop()?.toLowerCase()
+    const ext = filename.split(".").pop()?.toLowerCase()
     let contentType = "application/octet-stream"
     if (ext === "jpg" || ext === "jpeg") contentType = "image/jpeg"
     else if (ext === "png") contentType = "image/png"
     else if (ext === "gif") contentType = "image/gif"
     else if (ext === "webp") contentType = "image/webp"
+    else if (ext === "avif") contentType = "image/avif"
     else if (ext === "svg") contentType = "image/svg+xml"
 
     return new NextResponse(fileBuffer, {
@@ -40,6 +40,8 @@ export async function GET(
         "Content-Type": contentType,
         "Content-Length": stats.size.toString(),
         "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
       },
     })
   } catch (error) {
