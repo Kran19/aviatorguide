@@ -7,7 +7,7 @@ export function ServiceProviderSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-16 items-center relative z-10">
 
         {/* Left side: Video and overlays */}
-        <div className="relative w-full aspect-[4/5] sm:aspect-square md:aspect-[4/5] max-w-sm sm:max-w-md mx-auto md:max-w-none rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
+        <div className="relative w-full aspect-video max-w-sm sm:max-w-md md:max-w-none mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-2xl group bg-black flex items-center justify-center">
           <video
             src="/videos/rockybook.mp4"
             autoPlay
@@ -15,10 +15,10 @@ export function ServiceProviderSection() {
             muted
             playsInline
             preload="metadata"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="w-full h-full object-contain md:object-cover"
           />
           {/* Subtle gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
 
           {/* Central Play Button overlay */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

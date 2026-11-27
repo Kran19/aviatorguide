@@ -331,7 +331,18 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
       </header>
 
       {/* Featured Banner */}
-      <div className="max-w-4xl mx-auto mb-6 sm:mb-8 relative aspect-[16/9] sm:h-[400px] md:h-[450px] w-full rounded-xl sm:rounded-2xl overflow-hidden border border-border/50 shadow-xl bg-muted">
+      <div className="max-w-4xl mx-auto mb-6 sm:mb-8 relative aspect-[16/9] w-full rounded-xl sm:rounded-2xl overflow-hidden border border-border/50 shadow-xl bg-slate-950 flex items-center justify-center">
+        {post.featuredImage && (
+          <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-30 blur-lg scale-110">
+            <SafeImage
+              src={post.featuredImage}
+              fallbackSrc="/images/default-blog-banner.svg"
+              alt=""
+              fill
+              className="object-cover"
+            />
+          </div>
+        )}
         <SafeImage
           src={post.featuredImage}
           fallbackSrc="/images/default-blog-banner.svg"
@@ -339,7 +350,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
           fill
           priority
           sizes="(max-width: 768px) 100vw, 1000px"
-          className="object-cover"
+          className="object-contain relative z-10"
         />
       </div>
 

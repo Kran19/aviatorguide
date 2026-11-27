@@ -151,6 +151,35 @@
 .blog-image-wrapper {
   margin-top: 1.5rem !important;
   margin-bottom: 1.5rem !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.blog-image-wrapper > div {
+  max-width: 100% !important;
+}
+
+.blog-image-wrapper img,
+.prose img,
+.prose figure img {
+  max-width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+@media (max-width: 768px) {
+  .blog-image-wrapper.float-left,
+  .blog-image-wrapper.float-right,
+  .prose figure.float-left,
+  .prose figure.float-right {
+    float: none !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin: 1.5rem auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
 }
 
 .blog-image-wrapper.align-left {
