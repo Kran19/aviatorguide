@@ -246,7 +246,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
     : null
 
   return (
-    <article className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8 relative">
+    <article className="min-h-screen bg-background text-foreground py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative overflow-x-hidden">
       <MetaPixel pixelId={(post as any).metaPixelId} />
 
       {/* Dynamic Structured Data (JSON-LD) */}
@@ -266,42 +266,42 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
       )}
 
       {/* Semantic Breadcrumbs Navigation */}
-      <nav aria-label="Breadcrumb" className="max-w-4xl mx-auto mb-8 flex items-center text-xs font-medium text-muted-foreground space-x-2">
-        <Link href="/" className="hover:text-primary transition-colors">
+      <nav aria-label="Breadcrumb" className="max-w-4xl mx-auto mb-6 sm:mb-8 flex flex-wrap items-center text-xs font-medium text-muted-foreground gap-1.5 min-w-0">
+        <Link href="/" className="hover:text-primary transition-colors shrink-0">
           Home
         </Link>
         <span>/</span>
-        <Link href="/blog" className="hover:text-primary transition-colors">
+        <Link href="/blog" className="hover:text-primary transition-colors shrink-0">
           Blog
         </Link>
         {post.categories?.[0] && (
           <>
             <span>/</span>
-            <Link href={`/categories/${post.categories[0].slug}`} className="hover:text-primary transition-colors">
+            <Link href={`/categories/${post.categories[0].slug}`} className="hover:text-primary transition-colors shrink-0">
               {post.categories[0].name}
             </Link>
           </>
         )}
         <span>/</span>
-        <span className="text-foreground truncate">{post.title}</span>
+        <span className="text-foreground truncate max-w-[180px] sm:max-w-xs md:max-w-none">{post.title}</span>
       </nav>
 
       {/* Article Header */}
-      <header className="max-w-4xl mx-auto mb-10">
+      <header className="max-w-4xl mx-auto mb-8 sm:mb-10">
         {post.categories?.[0] && (
-          <span className="inline-block px-3 py-1 bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase rounded-full mb-4">
+          <span className="inline-block px-3 py-1 bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase rounded-full mb-3 sm:mb-4">
             {post.categories[0].name}
           </span>
         )}
 
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-6 leading-tight">
+        <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 sm:mb-6 leading-tight break-words">
           {post.title}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-muted-foreground border-y border-border/50 py-3">
+        <div className="flex flex-wrap items-center gap-y-2.5 gap-x-4 sm:gap-x-6 text-xs text-muted-foreground border-y border-border/50 py-3">
           <Link
             href={`/author/${authorSlug}`}
-            className="flex items-center space-x-2 text-foreground font-semibold hover:text-primary transition-colors group"
+            className="flex items-center space-x-2 text-foreground font-semibold hover:text-primary transition-colors group shrink-0"
           >
             <div className="w-6 h-6 rounded-full overflow-hidden relative bg-muted border border-border shrink-0">
               {authorImage ? (
@@ -319,11 +319,11 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
             </div>
             <span className="group-hover:underline">By {authorName}</span>
           </Link>
-          <span className="flex items-center space-x-1.5">
+          <span className="flex items-center space-x-1.5 shrink-0">
             <Calendar className="w-4 h-4 text-primary" />
             <span>{new Date(post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
           </span>
-          <span className="flex items-center space-x-1.5">
+          <span className="flex items-center space-x-1.5 shrink-0">
             <Clock className="w-4 h-4 text-primary" />
             <span>5 Min Read</span>
           </span>
@@ -331,7 +331,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
       </header>
 
       {/* Featured Banner */}
-      <div className="max-w-4xl mx-auto mb-8 relative h-[350px] sm:h-[450px] rounded-2xl overflow-hidden border border-border/50 shadow-xl bg-muted">
+      <div className="max-w-4xl mx-auto mb-6 sm:mb-8 relative aspect-[16/9] sm:h-[400px] md:h-[450px] w-full rounded-xl sm:rounded-2xl overflow-hidden border border-border/50 shadow-xl bg-muted">
         <SafeImage
           src={post.featuredImage}
           fallbackSrc="/images/default-blog-banner.svg"
@@ -344,7 +344,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
       </div>
 
       {/* Play Now CTA Callout Banner */}
-      <div className="max-w-4xl mx-auto mb-8">
+      <div className="max-w-4xl mx-auto mb-6 sm:mb-8">
         <PlayNowBanner
           postId={post.id}
           slug={post.slug}
@@ -356,7 +356,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
       </div>
 
       {/* Article Content Body (Unmangled HTML) */}
-      <main className="max-w-4xl mx-auto prose prose-invert prose-emerald lg:prose-lg leading-relaxed text-foreground/90">
+      <main className="max-w-4xl mx-auto prose prose-invert prose-emerald lg:prose-lg leading-relaxed text-foreground/90 w-full overflow-hidden">
         <div dangerouslySetInnerHTML={{ __html: post.content || "" }} />
       </main>
 

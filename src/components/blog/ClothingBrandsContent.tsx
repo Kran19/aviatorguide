@@ -91,44 +91,44 @@ export function ClothingBrandsContent({ post }: ClothingBrandsContentProps) {
   ]
 
   return (
-    <article className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4 sm:px-6 lg:px-8">
+    <article className="min-h-screen bg-slate-950 text-slate-100 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 overflow-x-hidden">
       {/* Breadcrumb Navigation */}
-      <nav className="max-w-5xl mx-auto mb-8 flex items-center text-xs font-medium text-slate-400 space-x-2">
-        <Link href="/" className="hover:text-emerald-400 transition-colors">
+      <nav className="max-w-5xl mx-auto mb-6 sm:mb-8 flex flex-wrap items-center text-xs font-medium text-slate-400 gap-1.5 min-w-0">
+        <Link href="/" className="hover:text-emerald-400 transition-colors shrink-0">
           Home
         </Link>
         <span>/</span>
-        <Link href="/blog" className="hover:text-emerald-400 transition-colors">
+        <Link href="/blog" className="hover:text-emerald-400 transition-colors shrink-0">
           Fashion
         </Link>
         <span>/</span>
-        <span className="text-emerald-400 truncate">{post.title}</span>
+        <span className="text-emerald-400 truncate max-w-[180px] sm:max-w-xs md:max-w-none">{post.title}</span>
       </nav>
 
       {/* Hero Section */}
-      <header className="max-w-5xl mx-auto mb-12">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-6">
+      <header className="max-w-5xl mx-auto mb-8 sm:mb-12">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-4 sm:mb-6">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Definitive 2026 Style Guide</span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+        <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-4 sm:mb-6 leading-tight break-words">
           {post.title}
         </h1>
 
-        <p className="text-lg sm:text-xl text-slate-300 mb-8 leading-relaxed">
+        <p className="text-base sm:text-xl text-slate-300 mb-6 sm:mb-8 leading-relaxed">
           {post.excerpt ||
             "Discover the ultimate master guide to global clothing brands, sustainable luxury fashion, streetwear innovations, and timeless wardrobe essentials for 2026."}
         </p>
 
         {/* Meta Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-slate-800 text-sm text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 py-3 sm:py-4 border-y border-slate-800 text-xs sm:text-sm text-slate-400">
           <div className="flex items-center space-x-2 text-emerald-400 font-semibold">
             <Sparkles className="w-4 h-4" />
             <span>Featured Editorial Analysis</span>
           </div>
 
-          <div className="flex items-center space-x-6">
+          <div className="flex items-center space-x-4 sm:space-x-6">
             <span className="flex items-center space-x-1.5">
               <Calendar className="w-4 h-4 text-emerald-400" />
               <span>{new Date(post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
@@ -142,19 +142,20 @@ export function ClothingBrandsContent({ post }: ClothingBrandsContentProps) {
       </header>
 
       {/* Featured Banner */}
-      <div className="max-w-5xl mx-auto mb-12 relative h-[380px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
+      <div className="max-w-5xl mx-auto mb-8 sm:mb-12 relative aspect-[16/9] sm:h-[420px] md:h-[500px] w-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
         <Image
           src={post.featuredImage || "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1200"}
           alt={post.title}
           fill
           priority
+          sizes="(max-width: 768px) 100vw, 1200px"
           className="object-cover hover:scale-105 transition-transform duration-700"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
       </div>
 
       {/* Primary CTA Banner (Top) */}
-      <div className="max-w-5xl mx-auto mb-10">
+      <div className="max-w-5xl mx-auto mb-8 sm:mb-10">
         <PlayNowBanner
           postId={post.id}
           slug={post.slug}
@@ -165,13 +166,13 @@ export function ClothingBrandsContent({ post }: ClothingBrandsContentProps) {
       </div>
 
       {/* Grid Content Layout */}
-      <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Main Content Body */}
-        <main className="lg:col-span-8 space-y-12 text-slate-300 leading-relaxed text-lg">
+        <main className="lg:col-span-8 space-y-8 sm:space-y-12 text-slate-300 leading-relaxed text-base sm:text-lg">
           {/* Table of Contents */}
-          <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-md">
-            <h3 className="text-xl font-bold text-white mb-4 flex items-center space-x-2">
-              <Tag className="w-5 h-5 text-emerald-400" />
+          <div className="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-slate-900/80 border border-slate-800 shadow-md">
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-3 sm:mb-4 flex items-center space-x-2">
+              <Tag className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
               <span>Table of Contents</span>
             </h3>
             <ul className="space-y-2.5 text-sm font-medium">
@@ -231,14 +232,14 @@ export function ClothingBrandsContent({ post }: ClothingBrandsContentProps) {
           </section>
 
           {/* Mid-Content CTA Button */}
-          <div className="my-10 p-6 rounded-xl bg-slate-900 border border-emerald-500/40 text-center space-y-4 shadow-lg">
-            <h3 className="text-xl font-bold text-white">Looking for Top Fashion Discounts & Exclusive Deals?</h3>
-            <p className="text-slate-300 text-sm max-w-xl mx-auto">
+          <div className="my-8 sm:my-10 p-4 sm:p-6 rounded-xl bg-slate-900 border border-emerald-500/40 text-center space-y-4 shadow-lg">
+            <h3 className="text-lg sm:text-xl font-bold text-white">Looking for Top Fashion Discounts & Exclusive Deals?</h3>
+            <p className="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto">
               Check out our verified partner portal for current seasonal promotions on premium apparel and footwear.
             </p>
             <button
               onClick={() => trackAndRedirect("Mid-Content CTA Button")}
-              className="inline-flex items-center space-x-2 px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg shadow-md transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 sm:px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg shadow-md transition-all active:scale-95 cursor-pointer text-sm sm:text-base"
             >
               <span>Shop Exclusive Offers</span>
               <ExternalLink className="w-4 h-4" />
@@ -333,14 +334,14 @@ export function ClothingBrandsContent({ post }: ClothingBrandsContentProps) {
           </section>
 
           {/* Final CTA Banner (Bottom) */}
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-2xl space-y-4 text-center">
-            <h3 className="text-3xl font-extrabold">Ready to Upgrade Your Style in 2026?</h3>
-            <p className="text-emerald-100 text-base max-w-xl mx-auto">
+          <div className="p-5 sm:p-8 rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-2xl space-y-4 text-center">
+            <h3 className="text-2xl sm:text-3xl font-extrabold break-words">Ready to Upgrade Your Style in 2026?</h3>
+            <p className="text-emerald-100 text-sm sm:text-base max-w-xl mx-auto">
               Explore featured clothing collections, luxury lookbooks, and current brand showcases today.
             </p>
             <button
               onClick={() => trackAndRedirect("Bottom Callout CTA Button")}
-              className="inline-flex items-center space-x-2 px-9 py-4 bg-slate-950 hover:bg-slate-900 text-emerald-400 font-extrabold rounded-xl shadow-xl transition-all text-lg group"
+              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 sm:px-9 py-3.5 sm:py-4 bg-slate-950 hover:bg-slate-900 text-emerald-400 font-extrabold rounded-xl shadow-xl transition-all text-base sm:text-lg group active:scale-95 cursor-pointer"
             >
               <span>Visit Official Store</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

@@ -177,11 +177,11 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground py-10 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen bg-background text-foreground py-8 sm:py-10 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background ambient glow */}
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-primary/5 blur-[140px] pointer-events-none rounded-full" />
 
-      <div className="max-w-6xl mx-auto space-y-12 relative z-10">
+      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12 relative z-10">
         {/* Structured Data */}
         <script
           type="application/ld+json"
@@ -189,24 +189,24 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
         />
 
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center text-xs font-medium text-muted-foreground space-x-2">
-          <Link href="/" className="hover:text-primary transition-colors">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center text-xs font-medium text-muted-foreground gap-1.5 min-w-0">
+          <Link href="/" className="hover:text-primary transition-colors shrink-0">
             Home
           </Link>
           <span>/</span>
-          <Link href="/blog" className="hover:text-primary transition-colors">
+          <Link href="/blog" className="hover:text-primary transition-colors shrink-0">
             Blog
           </Link>
           <span>/</span>
-          <span>Authors</span>
+          <span className="shrink-0">Authors</span>
           <span>/</span>
-          <span className="text-foreground font-semibold">{authorName}</span>
+          <span className="text-foreground font-semibold truncate max-w-[180px] sm:max-w-xs md:max-w-none">{authorName}</span>
         </nav>
 
         {/* Author Profile Hero Card */}
-        <div className="relative rounded-3xl border border-border/60 bg-card/80 backdrop-blur-xl shadow-2xl overflow-hidden">
+        <div className="relative rounded-2xl sm:rounded-3xl border border-border/60 bg-card/80 backdrop-blur-xl shadow-2xl overflow-hidden">
           {/* Header Banner */}
-          <div className="h-44 sm:h-60 w-full relative bg-gradient-to-r from-emerald-950 via-slate-900 to-purple-950/80 overflow-hidden">
+          <div className="h-36 sm:h-52 md:h-60 w-full relative bg-gradient-to-r from-emerald-950 via-slate-900 to-purple-950/80 overflow-hidden">
             {authorCover ? (
               <SafeImage
                 src={authorCover}
@@ -221,11 +221,11 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
           </div>
 
           {/* Profile Details Area */}
-          <div className="px-6 sm:px-10 pb-8 sm:pb-10 -mt-20 sm:-mt-24 relative z-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+          <div className="px-4 sm:px-8 md:px-10 pb-6 sm:pb-10 -mt-16 sm:-mt-24 relative z-10 flex flex-col md:flex-row items-center sm:items-start md:items-end justify-between gap-6">
             {/* Avatar + Main Info */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6 text-center sm:text-left w-full md:w-auto">
+            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6 text-center sm:text-left w-full md:w-auto">
               {/* Avatar */}
-              <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl overflow-hidden border-4 border-card bg-muted shadow-2xl shrink-0 group">
+              <div className="relative w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-2xl sm:rounded-3xl overflow-hidden border-4 border-card bg-muted shadow-2xl shrink-0 group">
                 {authorImage ? (
                   <SafeImage
                     src={authorImage}
@@ -235,7 +235,7 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary/30 via-emerald-600/20 to-blue-600/30 flex items-center justify-center text-primary font-black text-4xl">
+                  <div className="w-full h-full bg-gradient-to-br from-primary/30 via-emerald-600/20 to-blue-600/30 flex items-center justify-center text-primary font-black text-3xl sm:text-4xl">
                     {authorName.substring(0, 2).toUpperCase()}
                   </div>
                 )}
@@ -245,35 +245,35 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
               </div>
 
               {/* Names & Titles */}
-              <div className="space-y-2">
+              <div className="space-y-1.5 sm:space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Verified Creator</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight break-words">
                   {authorName}
                 </h1>
 
-                <p className="text-sm sm:text-base font-semibold text-primary">
+                <p className="text-xs sm:text-sm md:text-base font-semibold text-primary">
                   {authorDesignation}
                 </p>
               </div>
             </div>
 
             {/* Stats Counter Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-3 w-full md:w-auto">
-              <div className="px-5 py-3 rounded-2xl bg-muted/60 border border-border/50 text-center min-w-[110px]">
-                <div className="text-2xl font-black text-foreground">{posts.length}</div>
-                <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full md:w-auto">
+              <div className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-muted/60 border border-border/50 text-center min-w-[90px] sm:min-w-[110px]">
+                <div className="text-xl sm:text-2xl font-black text-foreground">{posts.length}</div>
+                <div className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                   {posts.length === 1 ? "Article" : "Articles"}
                 </div>
               </div>
 
               {authorCategories.length > 0 && (
-                <div className="px-5 py-3 rounded-2xl bg-muted/60 border border-border/50 text-center min-w-[110px]">
-                  <div className="text-2xl font-black text-emerald-400">{authorCategories.length}</div>
-                  <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <div className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-muted/60 border border-border/50 text-center min-w-[90px] sm:min-w-[110px]">
+                  <div className="text-xl sm:text-2xl font-black text-emerald-400">{authorCategories.length}</div>
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                     Topics
                   </div>
                 </div>
@@ -282,7 +282,7 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
           </div>
 
           {/* Biography & Social Links */}
-          <div className="px-6 sm:px-10 pb-8 pt-4 border-t border-border/50 space-y-6">
+          <div className="px-4 sm:px-8 md:px-10 pb-6 sm:pb-8 pt-4 border-t border-border/50 space-y-6">
             <div className="space-y-2">
               <h2 className="text-xs font-extrabold uppercase tracking-widest text-muted-foreground">About the Author</h2>
               <p className="text-sm sm:text-base text-foreground/90 leading-relaxed max-w-4xl">

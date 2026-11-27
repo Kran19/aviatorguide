@@ -86,15 +86,15 @@ export function TimedRedirectBanner({
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 max-w-md w-full p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/40 shadow-2xl backdrop-blur-md text-white animate-in slide-in-from-bottom-5 duration-300">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:max-w-md p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/40 shadow-2xl backdrop-blur-md text-white animate-in slide-in-from-bottom-5 duration-300">
       <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="flex items-center space-x-2.5">
+        <div className="flex items-center space-x-2.5 min-w-0">
           <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
             <Clock className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: "3s" }} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Timed Redirect Notice</p>
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-white leading-snug">
               {redirecting ? (
                 <span>Redirecting now...</span>
               ) : (
@@ -108,7 +108,7 @@ export function TimedRedirectBanner({
 
         <button
           onClick={handleCancelRedirect}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
           title="Cancel Redirect"
         >
           <X className="w-4 h-4" />
@@ -118,14 +118,14 @@ export function TimedRedirectBanner({
       <div className="flex items-center space-x-2">
         <button
           onClick={handleInstantRedirect}
-          className="flex-1 py-2 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs flex items-center justify-center space-x-1.5 transition-all shadow-md"
+          className="flex-1 py-2.5 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs sm:text-sm flex items-center justify-center space-x-1.5 transition-all shadow-md active:scale-95 cursor-pointer"
         >
           <span>Redirect Now</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={handleCancelRedirect}
-          className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded-lg text-xs transition-colors"
+          className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded-lg text-xs sm:text-sm transition-colors active:scale-95 cursor-pointer"
         >
           Cancel
         </button>

@@ -8,11 +8,11 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-24">
-      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
+    <div className="container mx-auto max-w-4xl px-4 py-10 sm:py-16 md:py-24">
+      <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight mb-4">Privacy Policy for I Sports Game Guide</h1>
-          <p className="text-muted-foreground">Effective Date: {new Date().toLocaleDateString()}</p>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 sm:mb-4 break-words">Privacy Policy for I Sports Game Guide</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">Effective Date: {new Date().toLocaleDateString()}</p>
         </div>
 
         <div className="prose prose-neutral dark:prose-invert max-w-none">

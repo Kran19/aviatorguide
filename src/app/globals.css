@@ -120,7 +120,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50 transition-colors duration-300;
+    @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
@@ -128,6 +128,22 @@
   html {
     @apply font-sans;
     color-scheme: dark;
+  }
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, h3, h4, h5, h6, p {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  img, video, canvas, svg {
+    max-width: 100%;
+    height: auto;
+  }
+  iframe {
+    max-width: 100%;
   }
 }
 
@@ -299,7 +315,24 @@ article.prose p:blank {
 
 /* Ensure table container does not break out of prose column */
 .prose {
+  max-width: 100%;
   overflow-x: hidden;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose img,
+.prose video,
+.prose iframe {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
 }
 
 /* Responsive Table in prose and tiptap */
@@ -432,4 +465,61 @@ article.prose p:blank {
 .ProseMirror p:has(br:only-child) {
   min-height: 1.5rem;
   cursor: text;
+}
+
+/* Mobile-first Vision & Responsive Safeguards */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Fluid responsive media & typography containment */
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Mobile responsive enhancements for prose content */
+.prose {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.prose iframe,
+.prose embed,
+.prose object {
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
 }

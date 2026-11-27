@@ -45,8 +45,8 @@ export function AuthorCard({
   const defaultBio = "I Sports Game Guide content team combines years of expertise in online gaming, sports analysis, and platform mechanics to bring you accurate guides, game reviews, and responsible gaming information."
 
   return (
-    <div className={`glass-card rounded-2xl border border-border/50 bg-card/60 backdrop-blur-md p-6 sm:p-8 transition-all duration-300 hover:border-primary/40 shadow-lg ${className}`}>
-      <div className="flex flex-col sm:flex-row gap-6 items-start">
+    <div className={`glass-card rounded-2xl border border-border/50 bg-card/60 backdrop-blur-md p-5 sm:p-8 transition-all duration-300 hover:border-primary/40 shadow-lg ${className}`}>
+      <div className="flex flex-col sm:flex-row gap-5 sm:gap-6 items-center sm:items-start text-center sm:text-left">
         {/* Author Avatar with Default Fallback */}
         <Link href={authorProfileUrl} className="group shrink-0 relative">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-muted border-2 border-primary/30 group-hover:border-primary transition-all duration-300 shadow-md relative">
@@ -71,10 +71,10 @@ export function AuthorCard({
         </Link>
 
         {/* Author Details */}
-        <div className="flex-1 w-full">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="flex-1 w-full min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
             <div>
-              <h3 className="text-xl font-extrabold text-foreground group">
+              <h3 className="text-lg sm:text-xl font-extrabold text-foreground group break-words">
                 <Link href={authorProfileUrl} className="hover:text-primary transition-colors">
                   {name}
                 </Link>
@@ -85,7 +85,7 @@ export function AuthorCard({
             </div>
 
             {/* Badges / Stats */}
-            <div className="flex items-center gap-3 text-xs text-muted-foreground font-medium">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs text-muted-foreground font-medium pt-1 sm:pt-0">
               {articleCount !== undefined && (
                 <span className="flex items-center gap-1 bg-muted px-2.5 py-1 rounded-full border border-border/40">
                   <BookOpen className="w-3.5 h-3.5 text-primary" />
@@ -102,13 +102,13 @@ export function AuthorCard({
           </div>
 
           {/* Short Bio */}
-          <p className="text-muted-foreground text-sm leading-relaxed mb-4 line-clamp-3">
+          <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed mb-4 line-clamp-3">
             {bio || defaultBio}
           </p>
 
           {/* Social Links & Meta */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border/40 text-xs">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border/40 text-xs">
+            <div className="flex items-center gap-2 justify-center sm:justify-start">
               {socialLinks?.twitter && (
                 <a
                   href={socialLinks.twitter}

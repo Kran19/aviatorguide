@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden py-24">
+    <div className="min-h-screen bg-background relative overflow-hidden py-10 sm:py-16 md:py-24">
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 blur-[150px] rounded-full -z-10" />
       
       <div className="container mx-auto max-w-4xl px-4 relative z-10">
-        <div className="glass-card rounded-3xl border border-white/10 shadow-2xl backdrop-blur-xl bg-background/60 p-8 md:p-12 lg:p-16">
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-8 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent">
+        <div className="glass-card rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl backdrop-blur-xl bg-background/60 p-5 sm:p-8 md:p-12 lg:p-16">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-6 sm:mb-8 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent break-words">
             Terms of Service
           </h1>
           

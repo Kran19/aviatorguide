@@ -42,7 +42,7 @@ export default async function Home() {
 
       {/* Dynamic Featured Gaming Portal CTA Banner (Home) */}
       {settings?.featuredPortalEnabled !== false && (
-        <div className="max-w-7xl mx-auto px-6 w-full -mt-6 sm:-mt-10 mb-8 relative z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full -mt-6 sm:-mt-10 mb-8 relative z-20">
           <PlayNowBanner
             postId="homepage"
             slug="homepage"
@@ -53,26 +53,26 @@ export default async function Home() {
       )}
 
       {/* Latest Posts Section */}
-      <section className="py-20 bg-muted/30 border-t border-border/50 relative z-10">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex justify-between items-end mb-12">
+      <section className="py-12 sm:py-16 md:py-20 bg-muted/30 border-t border-border/50 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4 mb-8 sm:mb-12">
             <div>
-              <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">Latest Drops</h2>
-              <p className="text-muted-foreground text-lg">Fresh content straight from the servers.</p>
+              <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight mb-2 sm:mb-4">Latest Drops</h2>
+              <p className="text-muted-foreground text-sm sm:text-base md:text-lg">Fresh content straight from the servers.</p>
             </div>
             <Button variant="ghost" className="hidden sm:flex" asChild>
               <Link href="/blog">View All Posts →</Link>
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {latestPosts.map((post: any) => (
               <PostCardItem key={post.id} post={post} />
             ))}
           </div>
           
-          <div className="mt-10 flex justify-center sm:hidden">
-            <Button variant="outline" size="lg" className="w-full rounded-full" asChild>
+          <div className="mt-8 sm:mt-10 flex justify-center sm:hidden">
+            <Button variant="outline" size="lg" className="w-full rounded-full h-12 font-bold text-sm" asChild>
               <Link href="/blog">View All Posts</Link>
             </Button>
           </div>
@@ -84,14 +84,13 @@ export default async function Home() {
         href={settings?.featuredPortalCtaUrl || "https://rocky11.club/?refercode=SEO"} 
         target="_blank" 
         rel={settings?.featuredPortalRelFollow ? "noopener noreferrer" : "nofollow noopener noreferrer"}
-        className="fixed bottom-6 right-6 z-50 group flex flex-col items-center animate-[bounce_3s_infinite]"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 group flex items-center gap-2 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 text-slate-950 p-2 sm:p-2.5 sm:pr-4 rounded-full shadow-[0_0_20px_rgba(0,208,156,0.5)] hover:shadow-[0_0_30px_rgba(0,208,156,0.8)] transition-all duration-300 hover:scale-105 active:scale-95"
+        aria-label="Join our games"
       >
-        <div className="relative flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-tr from-[#00D09C] to-[#00ffcc] shadow-[0_0_20px_rgba(0,208,156,0.5)] text-black mb-2 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_30px_rgba(0,208,156,0.8)] overflow-hidden">
-          {/* Shine effect */}
-          <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 to-transparent group-hover:animate-[shimmer_1.5s_infinite] skew-x-12" />
-          <Gamepad2 className="w-8 h-8 z-10" />
+        <div className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-950/10 text-slate-950 shrink-0">
+          <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6" />
         </div>
-        <span className="bg-background/90 backdrop-blur-sm border border-border/50 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg text-foreground group-hover:text-[#00D09C] transition-colors whitespace-nowrap">
+        <span className="hidden sm:inline font-extrabold text-xs sm:text-sm tracking-wide whitespace-nowrap">
           Join our games
         </span>
       </a>

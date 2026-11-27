@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -10,6 +10,13 @@ const outfit = localFont({
   variable: "--font-sans",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#050505",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://aviatorgameguide.com"),
@@ -71,7 +78,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark ${outfit.variable} antialiased`} style={{ colorScheme: "dark" }}>
-      <body className={`${outfit.className} min-h-screen flex flex-col bg-background text-foreground font-sans`}>
+      <body className={`${outfit.className} min-h-screen flex flex-col bg-background text-foreground font-sans overflow-x-hidden w-full max-w-full`}>
         <GoogleAnalytics />
         <StatCounter />
         {children}
