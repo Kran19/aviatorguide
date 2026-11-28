@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { CheckCircle2, Play } from "lucide-react"
+import { CheckCircle2 } from "lucide-react"
 
 export function ServiceProviderSection() {
   return (
@@ -19,13 +19,6 @@ export function ServiceProviderSection() {
           />
           {/* Subtle gradient overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-
-          {/* Central Play Button overlay */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shadow-lg">
-              <Play className="w-6 h-6 sm:w-10 sm:h-10 text-white fill-white ml-0.5 sm:ml-1" />
-            </div>
-          </div>
         </div>
 
         {/* Right side: Text Content */}
