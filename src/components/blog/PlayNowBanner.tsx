@@ -70,27 +70,17 @@ export function PlayNowBanner({ postId, slug, title, image, redirectUrl, setting
             target={target}
             rel={relAttribute}
             onClick={handleClick}
-            className="relative w-full sm:w-48 aspect-[16/9] sm:aspect-auto sm:h-36 rounded-xl sm:rounded-2xl overflow-hidden border border-emerald-500/40 shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-500 block cursor-pointer bg-slate-950"
+            className="relative w-full sm:w-52 rounded-xl sm:rounded-2xl overflow-hidden border border-emerald-500/40 shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-500 block cursor-pointer bg-slate-950"
             aria-label={portalTitle}
           >
-            {image && (
-              <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-35 blur-md scale-110">
-                <SafeImage
-                  src={image}
-                  fallbackSrc="/images/default-blog-banner.svg"
-                  alt=""
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            )}
             <SafeImage
               src={image}
               fallbackSrc="/images/default-blog-banner.svg"
               alt={title || portalTitle}
-              fill
-              sizes="(max-width: 640px) 100vw, 192px"
-              className="object-contain relative z-10"
+              width={640}
+              height={360}
+              sizes="(max-width: 640px) 100vw, 208px"
+              className="w-full h-auto block"
             />
             <div className="absolute inset-0 bg-black/25 z-10 flex items-center justify-center">
               <div className="w-12 h-12 rounded-full bg-emerald-500/90 text-slate-950 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">

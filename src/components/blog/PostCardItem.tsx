@@ -60,26 +60,16 @@ export function PostCardItem({ post }: PostCardItemProps) {
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
         {/* Featured Image */}
-        <div className="w-full aspect-[16/9] overflow-hidden bg-slate-950 relative flex items-center justify-center">
-          {/* Ambient blurred backdrop so non-standard aspect ratios look natural without cropping the image */}
-          {post.featuredImage && (
-            <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-35 blur-md scale-110">
-              <SafeImage
-                src={post.featuredImage}
-                alt=""
-                fill
-                className="object-cover"
-              />
-            </div>
-          )}
-          <div className="absolute inset-0 bg-black/15 group-hover:bg-transparent transition-colors duration-500 z-10" />
+        <div className="w-full overflow-hidden bg-slate-950 relative">
+          <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500 z-10 pointer-events-none" />
           <SafeImage
             src={post.featuredImage}
             alt={post.featuredImageAlt || post.title}
             fallbackText={post.title}
-            fill
+            width={800}
+            height={450}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-contain relative z-10 transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-auto block transition-transform duration-500 group-hover:scale-105"
           />
         </div>
 
