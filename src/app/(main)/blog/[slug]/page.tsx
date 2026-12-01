@@ -367,7 +367,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
       </div>
 
       {/* Article Content Body (Unmangled HTML) */}
-      <main className="max-w-4xl mx-auto prose prose-invert prose-emerald lg:prose-lg leading-relaxed text-foreground/90 w-full overflow-hidden">
+      <main className="max-w-4xl mx-auto prose prose-invert prose-emerald lg:prose-lg leading-relaxed text-white [--tw-prose-body:#ffffff] [--tw-prose-invert-body:#ffffff] [--tw-prose-headings:#ffffff] [--tw-prose-invert-headings:#ffffff] [--tw-prose-bold:#ffffff] [--tw-prose-invert-bold:#ffffff] w-full overflow-hidden">
         <div dangerouslySetInnerHTML={{ __html: post.content || "" }} />
       </main>
 

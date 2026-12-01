@@ -98,14 +98,24 @@ const CustomLink = LinkExtension.extend({
   },
 })
 
-const rgbToHex = (color: string) => {
-  if (!color) return '#000000'
-  if (color.startsWith('#')) return color
-  const match = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/)
-  if (!match) return '#000000'
-  const r = parseInt(match[1]).toString(16).padStart(2, '0')
-  const g = parseInt(match[2]).toString(16).padStart(2, '0')
-  const b = parseInt(match[3]).toString(16).padStart(2, '0')
+const DEFAULT_TEXT_COLOR = '#ffffff'
+
+const rgbToHex = (color?: string) => {
+  if (!color) return DEFAULT_TEXT_COLOR
+  const trimmed = color.trim().toLowerCase()
+  if (trimmed === 'white') return '#ffffff'
+  if (trimmed === 'black') return '#000000'
+  if (trimmed.startsWith('#')) {
+    if (trimmed.length === 4) {
+      return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`
+    }
+    return trimmed
+  }
+  const match = trimmed.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+  if (!match) return DEFAULT_TEXT_COLOR
+  const r = parseInt(match[1], 10).toString(16).padStart(2, '0')
+  const g = parseInt(match[2], 10).toString(16).padStart(2, '0')
+  const b = parseInt(match[3], 10).toString(16).padStart(2, '0')
   return `#${r}${g}${b}`
 }
 
@@ -451,8 +461,9 @@ const MenuBar = ({
         <input
           type="color"
           onInput={(event) => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
+          onChange={(event) => editor.chain().focus().setColor(event.target.value).run()}
           value={rgbToHex(editor.getAttributes('textStyle').color)}
-          className="w-6 h-6 p-0 border-0 rounded cursor-pointer shrink-0"
+          className="w-6 h-6 p-0 border border-border rounded cursor-pointer shrink-0 bg-transparent"
           title="Text Color"
         />
         <Button
@@ -609,7 +620,15 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
     content,
     editorProps: {
       attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl dark:prose-invert focus:outline-none min-h-[500px] p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
+        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl prose-invert dark:prose-invert text-white [--tw-prose-body:#ffffff] [--tw-prose-invert-body:#ffffff] [--tw-prose-headings:#ffffff] [--tw-prose-invert-headings:#ffffff] [--tw-prose-bold:#ffffff] [--tw-prose-invert-bold:#ffffff] focus:outline-none min-h-[500px] p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
+      },
+      transformPastedHTML: (html) => {
+        // Strip pure black inline text colors from pasted rich text (e.g. Google Docs, Word)
+        // so pasted text inherits the default white color instead of becoming invisible on dark backgrounds.
+        return html.replace(
+          /(^|[\s;"'])color\s*:\s*(?:#000000|#000\b|black\b|windowtext\b|rgb\(\s*0\s*,\s*0\s*,\s*0\s*\)|rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*[0-9.]+\s*\))(?:\s*!important)?\s*;?/gi,
+          '$1'
+        )
       },
       handleDOMEvents: {
         contextmenu: (view, event) => {
@@ -984,8 +1003,9 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
             <input
               type="color"
               onInput={(event) => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
+              onChange={(event) => editor.chain().focus().setColor(event.target.value).run()}
               value={rgbToHex(editor.getAttributes('textStyle').color)}
-              className="w-6 h-6 p-0 border-0 rounded cursor-pointer shrink-0"
+              className="w-6 h-6 p-0 border border-border rounded cursor-pointer shrink-0 bg-transparent"
               title="Text Color"
             />
           </div>
