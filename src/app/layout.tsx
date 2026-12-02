@@ -78,6 +78,22 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark ${outfit.variable} antialiased`} style={{ colorScheme: "dark" }}>
+      <head>
+        {/* Google Tag Analytic */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-5L9GR9SW"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
+      </head>
       <body className={`${outfit.className} min-h-screen flex flex-col bg-background text-foreground font-sans overflow-x-hidden w-full max-w-full`}>
         <GoogleAnalytics />
         <StatCounter />
