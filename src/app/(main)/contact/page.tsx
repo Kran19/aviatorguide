@@ -14,7 +14,7 @@ import {
 } from "@/lib/seo/schema"
 
 export const metadata: Metadata = {
-  title: "Contact Us - I Sports Game Guide",
+  title: "Contact Us",
   description: "Have a question, partnership inquiry, or feedback for I Sports Game Guide? Reach out to our team directly.",
   alternates: {
     canonical: "/contact",

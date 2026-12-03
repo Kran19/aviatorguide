@@ -34,20 +34,33 @@ export function getAuthorId(slug: string, siteUrl = getSiteUrl()): string {
   return `${getSiteUrl(siteUrl)}/author/${cleanSlug}#person`
 }
 
+function normalizeFragmentBase(canonicalUrl: string): string {
+  const trimmed = canonicalUrl.trim().replace(/\/+$/, "")
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.pathname === "/" || parsed.pathname === "") {
+      return `${parsed.origin}/`
+    }
+  } catch {
+    // Fallback to trimmed string
+  }
+  return trimmed || canonicalUrl
+}
+
 export function getWebPageId(canonicalUrl: string): string {
-  return `${canonicalUrl.replace(/\/+$/, "") || canonicalUrl}#webpage`
+  return `${normalizeFragmentBase(canonicalUrl)}#webpage`
 }
 
 export function getBreadcrumbId(canonicalUrl: string): string {
-  return `${canonicalUrl.replace(/\/+$/, "") || canonicalUrl}#breadcrumb`
+  return `${normalizeFragmentBase(canonicalUrl)}#breadcrumb`
 }
 
 export function getArticleId(canonicalUrl: string): string {
-  return `${canonicalUrl.replace(/\/+$/, "") || canonicalUrl}#article`
+  return `${normalizeFragmentBase(canonicalUrl)}#article`
 }
 
 export function getBlogPostingId(canonicalUrl: string): string {
-  return `${canonicalUrl.replace(/\/+$/, "") || canonicalUrl}#blogposting`
+  return `${normalizeFragmentBase(canonicalUrl)}#blogposting`
 }
 
 export function getBlogId(siteUrl = getSiteUrl()): string {
@@ -55,5 +68,5 @@ export function getBlogId(siteUrl = getSiteUrl()): string {
 }
 
 export function getFaqId(canonicalUrl: string): string {
-  return `${canonicalUrl.replace(/\/+$/, "") || canonicalUrl}#faq`
+  return `${normalizeFragmentBase(canonicalUrl)}#faq`
 }
