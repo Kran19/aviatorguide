@@ -6,6 +6,17 @@ import { Gamepad2 } from 'lucide-react'
 import { PostCardItem } from "@/components/blog/PostCardItem"
 import { PlayNowBanner } from "@/components/blog/PlayNowBanner"
 import { ServiceProviderSection } from "@/components/home/ServiceProviderSection"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+  DEFAULT_SITE_DESCRIPTION,
+  DEFAULT_SITE_NAME,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  getOrganizationId,
+  getSiteUrl,
+} from "@/lib/seo/schema"
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // Revalidate page every 60 seconds (ISR)
@@ -32,8 +43,26 @@ export default async function Home() {
     console.warn("Database unreachable during build time. Falling back to empty state for prerendering.", error);
   }
 
+  const siteUrl = getSiteUrl();
+  const siteName = settings?.siteName || DEFAULT_SITE_NAME;
+  const siteDescription = settings?.seoDescription || DEFAULT_SITE_DESCRIPTION;
+
+  const homeSchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl, settings }),
+    buildWebsiteSchema({ siteUrl, settings }),
+    buildWebPageSchema({
+      type: "WebPage",
+      url: "/",
+      name: settings?.seoTitle || `${siteName} - Premier Esports & Crash Game Guides`,
+      description: siteDescription,
+      siteUrl,
+      aboutId: getOrganizationId(siteUrl),
+    }),
+  ]);
+
   return (
     <div className="flex flex-col w-full min-h-screen">
+      <JsonLd id="schema-home" data={homeSchemaGraph} />
       {/* Hero Section with 3D Cinematic Vibe */}
       <Hero />
 

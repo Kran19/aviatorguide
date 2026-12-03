@@ -1,6 +1,19 @@
 import React from 'react';
 import { prisma } from '@/lib/prisma';
 import { PostCardItem } from '@/components/blog/PostCardItem';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  buildBlogCollectionSchema,
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  getBlogId,
+  getBreadcrumbId,
+  getSiteUrl,
+  toCanonicalUrl,
+} from '@/lib/seo/schema';
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // ISR
@@ -14,18 +27,56 @@ export const metadata = {
 
 export default async function BlogPage() {
   let posts: any[] = [];
+  let settings: any = null;
   try {
-    posts = await prisma.post.findMany({
-      where: { status: 'PUBLISHED' },
-      orderBy: { createdAt: 'desc' },
-      include: { categories: true },
-    });
+    const [fetchedPosts, fetchedSettings] = await Promise.all([
+      prisma.post.findMany({
+        where: { status: 'PUBLISHED' },
+        orderBy: { createdAt: 'desc' },
+        include: { categories: true },
+      }),
+      prisma.globalSettings.findUnique({ where: { id: 'global' } }),
+    ]);
+    posts = fetchedPosts;
+    settings = fetchedSettings;
   } catch (e) {
     console.warn("Database unreachable during build time for blog page.", e);
   }
 
+  const siteUrl = getSiteUrl();
+  const blogUrl = toCanonicalUrl('/blog', siteUrl);
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: 'Home', url: '/' },
+      { name: 'Blog', url: '/blog' },
+    ],
+    { siteUrl, pageUrl: blogUrl }
+  );
+
+  const blogSchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl, settings }),
+    buildWebsiteSchema({ siteUrl, settings }),
+    buildWebPageSchema({
+      type: 'CollectionPage',
+      url: '/blog',
+      name: 'Blog - I Sports Game Guide',
+      description: 'Read our latest i-sports and gaming guides, crash game mechanics, and esports strategies.',
+      siteUrl,
+      breadcrumbId: getBreadcrumbId(blogUrl),
+      mainEntityId: getBlogId(siteUrl),
+    }),
+    buildBlogCollectionSchema({
+      siteUrl,
+      name: `${settings?.siteName || 'I Sports Game Guide'} Blog`,
+      description: 'Read our latest i-sports and gaming guides, crash game mechanics, and esports strategies.',
+      posts,
+    }),
+    breadcrumb,
+  ]);
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
+      <JsonLd id="schema-blog-index" data={blogSchemaGraph} />
       {/* Ambient background glow */}
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/20 blur-[150px] rounded-full -z-10" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-500/20 blur-[150px] rounded-full -z-10" />

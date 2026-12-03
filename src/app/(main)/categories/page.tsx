@@ -2,6 +2,17 @@ import React from 'react';
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import { FolderHeart } from 'lucide-react';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  getBreadcrumbId,
+  getSiteUrl,
+  toCanonicalUrl,
+} from '@/lib/seo/schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,17 +25,53 @@ export const metadata = {
 };
 
 export default async function CategoriesPage() {
-  const categories = await prisma.category.findMany({
-    orderBy: { name: 'asc' },
-    include: {
-      _count: {
-        select: { posts: true }
-      }
-    }
-  });
+  let categories: any[] = [];
+  let settings: any = null;
+  try {
+    const [fetchedCategories, fetchedSettings] = await Promise.all([
+      prisma.category.findMany({
+        orderBy: { name: 'asc' },
+        include: {
+          _count: {
+            select: { posts: true }
+          }
+        }
+      }),
+      prisma.globalSettings.findUnique({ where: { id: 'global' } }),
+    ]);
+    categories = fetchedCategories;
+    settings = fetchedSettings;
+  } catch (e) {
+    console.warn("Database unreachable during build time for categories page.", e);
+  }
+
+  const siteUrl = getSiteUrl();
+  const categoriesUrl = toCanonicalUrl('/categories', siteUrl);
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: 'Home', url: '/' },
+      { name: 'Categories', url: '/categories' },
+    ],
+    { siteUrl, pageUrl: categoriesUrl }
+  );
+
+  const categoriesSchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl, settings }),
+    buildWebsiteSchema({ siteUrl, settings }),
+    buildWebPageSchema({
+      type: 'CollectionPage',
+      url: '/categories',
+      name: 'Categories | I Sports Game Guide',
+      description: 'Browse gaming blog posts and crash game guides by category.',
+      siteUrl,
+      breadcrumbId: getBreadcrumbId(categoriesUrl),
+    }),
+    breadcrumb,
+  ]);
 
   return (
     <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24 min-h-[calc(100vh-16rem)]">
+      <JsonLd id="schema-categories" data={categoriesSchemaGraph} />
       <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-3 sm:mb-4 break-words">
           Browse by <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-500">Category</span>

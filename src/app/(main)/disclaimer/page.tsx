@@ -1,3 +1,15 @@
+import { JsonLd } from '@/components/seo/JsonLd'
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  getBreadcrumbId,
+  getSiteUrl,
+  toCanonicalUrl,
+} from '@/lib/seo/schema'
+
 export const metadata = {
   title: 'Disclaimer | I Sports Game Guide',
   description: 'Read our Disclaimer covering age restrictions, jurisdiction limitations, and informational nature of content on I Sports Game Guide.',
@@ -8,8 +20,33 @@ export const metadata = {
 }
 
 export default function DisclaimerPage() {
+  const siteUrl = getSiteUrl()
+  const disclaimerUrl = toCanonicalUrl('/disclaimer', siteUrl)
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: 'Home', url: '/' },
+      { name: 'Disclaimer', url: '/disclaimer' },
+    ],
+    { siteUrl, pageUrl: disclaimerUrl }
+  )
+
+  const disclaimerSchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl }),
+    buildWebsiteSchema({ siteUrl }),
+    buildWebPageSchema({
+      type: 'WebPage',
+      url: '/disclaimer',
+      name: 'Disclaimer | I Sports Game Guide',
+      description: 'Read our Disclaimer covering age restrictions, jurisdiction limitations, and informational nature of content on I Sports Game Guide.',
+      siteUrl,
+      breadcrumbId: getBreadcrumbId(disclaimerUrl),
+    }),
+    breadcrumb,
+  ])
+
   return (
     <div className="container mx-auto max-w-4xl px-4 py-10 sm:py-16 md:py-24">
+      <JsonLd id="schema-disclaimer" data={disclaimerSchemaGraph} />
       <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
         <div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 sm:mb-4 break-words">Disclaimer</h1>

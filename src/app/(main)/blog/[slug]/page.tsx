@@ -9,6 +9,26 @@ import { AuthorCard } from "@/components/blog/AuthorCard"
 import { FaqAccordion } from "@/components/blog/FaqAccordion"
 import { SafeImage } from "@/components/ui/SafeImage"
 import { MetaPixel } from "@/components/analytics/MetaPixel"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+  DEFAULT_BANNER_PATH,
+  buildArticleSchema,
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  buildFAQSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  determinePrimaryArticleType,
+  getArticleId,
+  getBlogPostingId,
+  getBreadcrumbId,
+  getSiteUrl,
+  resolvePostAuthor,
+  toAbsoluteImageUrl,
+  toCanonicalUrl,
+} from "@/lib/seo/schema"
 import Link from "next/link"
 import { Calendar, Clock } from "lucide-react"
 
@@ -16,13 +36,6 @@ export const dynamic = "force-dynamic"
 
 interface BlogPageProps {
   params: Promise<{ slug: string }>
-}
-
-function safeJsonLd(data: object): string {
-  return JSON.stringify(data)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026")
 }
 
 const getPublishedPostBySlug = cache(async (slug: string) => {
@@ -34,6 +47,7 @@ const getPublishedPostBySlug = cache(async (slug: string) => {
       },
       include: {
         categories: true,
+        tags: true,
         author: true,
         authorProfile: true,
         faqs: {
@@ -119,17 +133,74 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
   const authorBio = effectiveAuthor?.bio || null
   const authorSocialLinks = (effectiveAuthor as any)?.socialLinks || null
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aviatorgameguide.com"
+  const siteUrl = getSiteUrl()
 
   // Canonical post URL
-  const canonicalUrl = `${siteUrl}/blog/${post.slug}`
-  const bannerImage = post.featuredImage || `${siteUrl}/images/default-blog-banner.svg`
+  const postPath = `/blog/${post.slug}`
+  const canonicalUrl = toCanonicalUrl(postPath, siteUrl)
+  const bannerImage = toAbsoluteImageUrl(post.featuredImage, DEFAULT_BANNER_PATH, siteUrl)
+
+  // Resolve primary editorial type (Article for Guides, BlogPosting for blog posts — NEVER both!)
+  const primaryType = determinePrimaryArticleType(post)
+  const { authorRef, authorNode } = resolvePostAuthor(post, siteUrl)
+  const primaryPostSchema =
+    primaryType === "Article"
+      ? buildArticleSchema(post, { siteUrl, authorRef })
+      : buildBlogPostingSchema(post, { siteUrl, authorRef })
+
+  // Dynamic BreadcrumbList Schema (Reflecting visible page hierarchy)
+  const breadcrumbItems = [
+    { name: "Home", url: "/" },
+    { name: "Blog", url: "/blog" },
+    ...(post.categories?.[0]
+      ? [{ name: post.categories[0].name, url: `/categories/${post.categories[0].slug}` }]
+      : []),
+    { name: post.title, url: postPath },
+  ]
+  const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems, {
+    siteUrl,
+    pageUrl: canonicalUrl,
+  })
+
+  // Dynamic FAQPage Schema (ONLY generated if visible structured FAQs exist)
+  const hasFaqs = Array.isArray(post.faqs) && post.faqs.length > 0
+  const faqSchema = hasFaqs
+    ? buildFAQSchema(post.faqs, { siteUrl, pageUrl: canonicalUrl })
+    : null
+
+  const primaryEntityId =
+    primaryType === "Article"
+      ? getArticleId(canonicalUrl)
+      : getBlogPostingId(canonicalUrl)
+
+  const postSchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl, settings }),
+    buildWebsiteSchema({ siteUrl, settings }),
+    buildWebPageSchema({
+      type: "WebPage",
+      url: postPath,
+      name: post.metaTitle || post.title,
+      description: post.metaDescription || post.excerpt || undefined,
+      siteUrl,
+      breadcrumbId: getBreadcrumbId(canonicalUrl),
+      mainEntityId: primaryEntityId,
+      primaryImageUrl: bannerImage,
+      datePublished: post.createdAt,
+      dateModified: post.updatedAt || post.createdAt,
+    }),
+    primaryPostSchema,
+    authorNode,
+    breadcrumbSchema,
+    // Only include FAQPage on the standard template where <FaqAccordion /> renders them visibly
+    post.slug === "clothing-brands" ? null : faqSchema,
+  ])
 
   // Special clothing-brands SEO template fallback
   if (post.slug === "clothing-brands") {
     return (
       <>
         <MetaPixel pixelId={(post as any).metaPixelId} />
+        <JsonLd id="schema-blog-post" data={postSchemaGraph} />
         <ClothingBrandsContent
           post={{
             id: post.id,
@@ -154,116 +225,12 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
     )
   }
 
-  // 1. Dynamic Article / BlogPosting Schema
-  const jsonLdArticle = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": canonicalUrl,
-    },
-    headline: post.title,
-    description: post.metaDescription || post.excerpt || `Read ${post.title} on I Sports Game Guide`,
-    image: [bannerImage],
-    datePublished: post.createdAt.toISOString(),
-    dateModified: post.updatedAt ? post.updatedAt.toISOString() : post.createdAt.toISOString(),
-    author: {
-      "@type": "Person",
-      name: post.author?.name || "Editorial Team",
-      ...(post.author?.image ? { image: post.author.image } : {}),
-      ...(post.author?.slug ? { url: `${siteUrl}/author/${post.author.slug}` } : {}),
-      ...(post.author?.bio ? { description: post.author.bio } : {}),
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "I Sports Game Guide",
-      logo: {
-        "@type": "ImageObject",
-        url: `${siteUrl}/icon.png`,
-      },
-    },
-  }
-
-  // 2. Dynamic BreadcrumbList Schema (Reflecting current page hierarchy)
-  const breadcrumbItems: any[] = [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: siteUrl,
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Blog",
-      item: `${siteUrl}/blog`,
-    },
-  ]
-
-  if (post.categories?.[0]) {
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: 3,
-      name: post.categories[0].name,
-      item: `${siteUrl}/categories/${post.categories[0].slug}`,
-    })
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: 4,
-      name: post.title,
-      item: canonicalUrl,
-    })
-  } else {
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: 3,
-      name: post.title,
-      item: canonicalUrl,
-    })
-  }
-
-  const jsonLdBreadcrumb = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: breadcrumbItems,
-  }
-
-  // 3. Dynamic FAQPage Schema (ONLY generated if structured FAQs exist)
-  const hasFaqs = post.faqs && post.faqs.length > 0
-  const jsonLdFaq = hasFaqs
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: post.faqs.map((faq: { question: string; answer: string }) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer.replace(/<[^>]*>?/gm, "").trim(),
-          },
-        })),
-      }
-    : null
-
   return (
     <article className="min-h-screen bg-background text-foreground py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative overflow-x-hidden">
       <MetaPixel pixelId={(post as any).metaPixelId} />
 
-      {/* Dynamic Structured Data (JSON-LD) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdArticle) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }}
-      />
-      {jsonLdFaq && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdFaq) }}
-        />
-      )}
+      {/* Unified Dynamic Structured Data (JSON-LD @graph) */}
+      <JsonLd id="schema-blog-post" data={postSchemaGraph} />
 
       {/* Semantic Breadcrumbs Navigation */}
       <nav aria-label="Breadcrumb" className="max-w-4xl mx-auto mb-6 sm:mb-8 flex flex-wrap items-center text-xs font-medium text-muted-foreground gap-1.5 min-w-0">

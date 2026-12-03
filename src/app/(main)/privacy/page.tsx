@@ -1,3 +1,15 @@
+import { JsonLd } from '@/components/seo/JsonLd'
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  getBreadcrumbId,
+  getSiteUrl,
+  toCanonicalUrl,
+} from '@/lib/seo/schema'
+
 export const metadata = {
   title: 'Privacy Policy | I Sports Game Guide',
   description: 'Privacy Policy and Terms for I Sports Game Guide (aviatorgameguide.com)',
@@ -7,8 +19,33 @@ export const metadata = {
 }
 
 export default function PrivacyPage() {
+  const siteUrl = getSiteUrl()
+  const privacyUrl = toCanonicalUrl('/privacy', siteUrl)
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: 'Home', url: '/' },
+      { name: 'Privacy Policy', url: '/privacy' },
+    ],
+    { siteUrl, pageUrl: privacyUrl }
+  )
+
+  const privacySchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl }),
+    buildWebsiteSchema({ siteUrl }),
+    buildWebPageSchema({
+      type: 'WebPage',
+      url: '/privacy',
+      name: 'Privacy Policy | I Sports Game Guide',
+      description: 'Privacy Policy and Terms for I Sports Game Guide (aviatorgameguide.com)',
+      siteUrl,
+      breadcrumbId: getBreadcrumbId(privacyUrl),
+    }),
+    breadcrumb,
+  ])
+
   return (
     <div className="container mx-auto max-w-4xl px-4 py-10 sm:py-16 md:py-24">
+      <JsonLd id="schema-privacy" data={privacySchemaGraph} />
       <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
         <div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 sm:mb-4 break-words">Privacy Policy for I Sports Game Guide</h1>

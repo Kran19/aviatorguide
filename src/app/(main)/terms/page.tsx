@@ -1,4 +1,15 @@
 import { Metadata } from "next"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  getBreadcrumbId,
+  getSiteUrl,
+  toCanonicalUrl,
+} from "@/lib/seo/schema"
 
 export const metadata: Metadata = {
   title: "Terms of Service - I Sports Game Guide",
@@ -9,8 +20,33 @@ export const metadata: Metadata = {
 }
 
 export default function TermsPage() {
+  const siteUrl = getSiteUrl()
+  const termsUrl = toCanonicalUrl("/terms", siteUrl)
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: "Home", url: "/" },
+      { name: "Terms of Service", url: "/terms" },
+    ],
+    { siteUrl, pageUrl: termsUrl }
+  )
+
+  const termsSchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl }),
+    buildWebsiteSchema({ siteUrl }),
+    buildWebPageSchema({
+      type: "WebPage",
+      url: "/terms",
+      name: "Terms of Service - I Sports Game Guide",
+      description: "Terms of Service for I Sports Game Guide (aviatorgameguide.com).",
+      siteUrl,
+      breadcrumbId: getBreadcrumbId(termsUrl),
+    }),
+    breadcrumb,
+  ])
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden py-10 sm:py-16 md:py-24">
+      <JsonLd id="schema-terms" data={termsSchemaGraph} />
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 blur-[150px] rounded-full -z-10" />
       
       <div className="container mx-auto max-w-4xl px-4 relative z-10">

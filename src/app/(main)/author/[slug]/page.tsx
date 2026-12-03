@@ -4,6 +4,19 @@ import { prisma } from "@/lib/prisma"
 import { SafeImage } from "@/components/ui/SafeImage"
 import { PostCardItem } from "@/components/blog/PostCardItem"
 import { Button } from "@/components/ui/button"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+  buildAuthorSchema,
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  getAuthorId,
+  getBreadcrumbId,
+  getSiteUrl,
+  toCanonicalUrl,
+} from "@/lib/seo/schema"
 import Link from "next/link"
 import {
   User,
@@ -20,13 +33,6 @@ export const dynamic = "force-dynamic"
 
 interface AuthorPageProps {
   params: Promise<{ slug: string }>
-}
-
-function safeJsonLd(data: object): string {
-  return JSON.stringify(data)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026")
 }
 
 export async function generateMetadata({ params }: AuthorPageProps): Promise<Metadata> {
@@ -143,9 +149,12 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
     notFound()
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aviatorgameguide.com"
+  const siteUrl = getSiteUrl()
 
   const authorName = author.name || "Gaming Author"
+  const authorSlugValue = author.slug || slug
+  const authorPath = `/author/${authorSlugValue}`
+  const authorCanonicalUrl = toCanonicalUrl(authorPath, siteUrl)
   const authorDesignation = author.designation || "Content Creator & Gaming Analyst"
   const authorBio =
     author.bio ||
@@ -162,19 +171,51 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
     )
   )
 
-  const jsonLdPerson = {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    mainEntity: {
-      "@type": "Person",
+  const settings = await prisma.globalSettings
+    .findUnique({ where: { id: "global" } })
+    .catch(() => null)
+
+  const personNode = buildAuthorSchema(
+    {
       name: authorName,
-      jobTitle: authorDesignation,
-      description: authorBio,
-      ...(authorImage ? { image: authorImage } : {}),
-      url: `${siteUrl}/author/${author.slug || slug}`,
-      sameAs: Object.values(socialLinks).filter((url): url is string => typeof url === "string" && url.length > 0),
+      slug: authorSlugValue,
+      designation: authorDesignation,
+      bio: authorBio,
+      image: authorImage,
+      socialLinks,
+      expertise,
     },
-  }
+    { siteUrl }
+  )
+
+  const authorBreadcrumb = buildBreadcrumbSchema(
+    [
+      { name: "Home", url: "/" },
+      { name: "Blog", url: "/blog" },
+      { name: authorName, url: authorPath },
+    ],
+    { siteUrl, pageUrl: authorCanonicalUrl }
+  )
+
+  const authorSchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl, settings }),
+    buildWebsiteSchema({ siteUrl, settings }),
+    buildWebPageSchema({
+      type: "ProfilePage",
+      url: authorPath,
+      name: `${authorName} - Official Author & Contributor | I Sports Game Guide`,
+      description: authorBio,
+      siteUrl,
+      breadcrumbId: getBreadcrumbId(authorCanonicalUrl),
+      mainEntityId:
+        typeof personNode?.["@id"] === "string"
+          ? personNode["@id"]
+          : getAuthorId(authorSlugValue, siteUrl),
+      primaryImageUrl: authorImage,
+    }),
+    personNode,
+    authorBreadcrumb,
+  ])
 
   return (
     <div className="min-h-screen bg-background text-foreground py-8 sm:py-10 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
@@ -183,10 +224,7 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
 
       <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12 relative z-10">
         {/* Structured Data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdPerson) }}
-        />
+        <JsonLd id="schema-author" data={authorSchemaGraph} />
 
         {/* Breadcrumb Navigation */}
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center text-xs font-medium text-muted-foreground gap-1.5 min-w-0">

@@ -1,5 +1,17 @@
 import React from 'react';
 import { Target, TrendingUp, ShieldCheck, Gamepad2 } from 'lucide-react';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+  buildWebsiteSchema,
+  getBreadcrumbId,
+  getOrganizationId,
+  getSiteUrl,
+  toCanonicalUrl,
+} from '@/lib/seo/schema';
 
 export const metadata = {
   title: 'About - I Sports Game Guide',
@@ -10,8 +22,35 @@ export const metadata = {
 };
 
 export default function AboutPage() {
+  const siteUrl = getSiteUrl();
+  const aboutUrl = toCanonicalUrl('/about', siteUrl);
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: 'Home', url: '/' },
+      { name: 'About', url: '/about' },
+    ],
+    { siteUrl, pageUrl: aboutUrl }
+  );
+
+  const aboutSchemaGraph = buildSchemaGraph([
+    buildOrganizationSchema({ siteUrl }),
+    buildWebsiteSchema({ siteUrl }),
+    buildWebPageSchema({
+      type: 'AboutPage',
+      url: '/about',
+      name: 'About - I Sports Game Guide',
+      description: 'Learn more about I Sports Game Guide and our mission for ethical, strategic gaming and esports analytics.',
+      siteUrl,
+      aboutId: getOrganizationId(siteUrl),
+      mainEntityId: getOrganizationId(siteUrl),
+      breadcrumbId: getBreadcrumbId(aboutUrl),
+    }),
+    breadcrumb,
+  ]);
+
   return (
     <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24">
+      <JsonLd id="schema-about" data={aboutSchemaGraph} />
       <div className="text-center mb-10 sm:mb-16 animate-in fade-in slide-in-from-bottom-8 duration-700">
         <h1 className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tight mb-4 sm:mb-6 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-500 break-words">
           More Than Just A Game
