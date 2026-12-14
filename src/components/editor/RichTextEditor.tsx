@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useEditor, EditorContent, type Editor } from '@tiptap/react'
+import { useEditor, useEditorState, EditorContent, type Editor } from '@tiptap/react'
 import { BubbleMenu } from '@tiptap/react/menus'
 import StarterKit from '@tiptap/starter-kit'
 import { CustomImage } from './CustomImage'
@@ -14,7 +14,9 @@ import { Table, createTable } from '@tiptap/extension-table'
 import { TableRow } from '@tiptap/extension-table-row'
 import { TableCell } from '@tiptap/extension-table-cell'
 import { TableHeader } from '@tiptap/extension-table-header'
-import { Selection, TextSelection } from '@tiptap/pm/state'
+import { Selection, TextSelection, type EditorState } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
+import type { Mark as ProseMirrorMark } from '@tiptap/pm/model'
 import { Button } from '@/components/ui/button'
 import {
   Bold,
@@ -150,19 +152,132 @@ const applyEditorTextColor = (editor: Editor, value: string) => {
   editor.chain().focus().setColor(value).run()
 }
 
+interface EditorToolbarState {
+  bold: boolean
+  italic: boolean
+  alignLeft: boolean
+  alignCenter: boolean
+  alignRight: boolean
+  alignJustify: boolean
+  imgLeft: boolean
+  imgCenter: boolean
+  imgRight: boolean
+  imgJustify: boolean
+  table: boolean
+  link: boolean
+  paragraph: boolean
+  h1: boolean
+  h2: boolean
+  h3: boolean
+  h4: boolean
+  h5: boolean
+  h6: boolean
+  bulletList: boolean
+  orderedList: boolean
+  blockquote: boolean
+  highlight: boolean
+  textColor: string
+  canUndo: boolean
+  canRedo: boolean
+}
+
+const DEFAULT_TOOLBAR_STATE: EditorToolbarState = {
+  bold: false,
+  italic: false,
+  alignLeft: false,
+  alignCenter: false,
+  alignRight: false,
+  alignJustify: false,
+  imgLeft: false,
+  imgCenter: false,
+  imgRight: false,
+  imgJustify: false,
+  table: false,
+  link: false,
+  paragraph: false,
+  h1: false,
+  h2: false,
+  h3: false,
+  h4: false,
+  h5: false,
+  h6: false,
+  bulletList: false,
+  orderedList: false,
+  blockquote: false,
+  highlight: false,
+  textColor: DEFAULT_TEXT_COLOR,
+  canUndo: false,
+  canRedo: false,
+}
+
+const selectToolbarState = ({ editor }: { editor: Editor | null }): EditorToolbarState => {
+  if (!editor) return DEFAULT_TOOLBAR_STATE
+  return {
+    bold: editor.isActive('bold'),
+    italic: editor.isActive('italic'),
+    alignLeft: editor.isActive({ textAlign: 'left' }),
+    alignCenter: editor.isActive({ textAlign: 'center' }),
+    alignRight: editor.isActive({ textAlign: 'right' }),
+    alignJustify: editor.isActive({ textAlign: 'justify' }),
+    imgLeft: editor.isActive('customImage', { textAlign: 'left' }),
+    imgCenter: editor.isActive('customImage', { textAlign: 'center' }),
+    imgRight: editor.isActive('customImage', { textAlign: 'right' }),
+    imgJustify: editor.isActive('customImage', { textAlign: 'justify' }),
+    table: editor.isActive('table'),
+    link: editor.isActive('link'),
+    paragraph: editor.isActive('paragraph') && !editor.isActive('heading'),
+    h1: editor.isActive('heading', { level: 1 }),
+    h2: editor.isActive('heading', { level: 2 }),
+    h3: editor.isActive('heading', { level: 3 }),
+    h4: editor.isActive('heading', { level: 4 }),
+    h5: editor.isActive('heading', { level: 5 }),
+    h6: editor.isActive('heading', { level: 6 }),
+    bulletList: editor.isActive('bulletList'),
+    orderedList: editor.isActive('orderedList'),
+    blockquote: editor.isActive('blockquote'),
+    highlight: editor.isActive('highlight'),
+    textColor: rgbToHex(editor.getAttributes('textStyle').color),
+    canUndo: editor.can().undo(),
+    canRedo: editor.can().redo(),
+  }
+}
+
+const BubbleMenuColorInput = ({ editor }: { editor: Editor }) => {
+  const textColor =
+    useEditorState({
+      editor,
+      selector: ({ editor: ed }) => rgbToHex(ed?.getAttributes('textStyle').color),
+    }) ?? DEFAULT_TEXT_COLOR
+  return (
+    <input
+      type="color"
+      onInput={(event) => applyEditorTextColor(editor, (event.target as HTMLInputElement).value)}
+      onChange={(event) => applyEditorTextColor(editor, event.target.value)}
+      value={textColor}
+      className="w-6 h-6 p-0 border border-border rounded cursor-pointer shrink-0 bg-transparent"
+      title="Text Color"
+    />
+  )
+}
+
 const MenuBar = ({
   editor,
   onImageClick,
   onOpenLinkModal,
   onOpenTableModal,
 }: {
-  editor: any
+  editor: Editor | null
   onImageClick?: () => void
   onOpenLinkModal: () => void
   onOpenTableModal: () => void
 }) => {
   const [justifyMenuOpen, setJustifyMenuOpen] = React.useState(false)
   const justifyMenuRef = React.useRef<HTMLDivElement>(null)
+  const toolbarState =
+    useEditorState({
+      editor,
+      selector: selectToolbarState,
+    }) ?? DEFAULT_TOOLBAR_STATE
 
   React.useEffect(() => {
     if (!justifyMenuOpen) return
@@ -186,7 +301,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleBold().run()}
-        className={editor.isActive('bold') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.bold ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Bold"
       >
         <Bold className="h-4 w-4" />
@@ -196,7 +311,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={editor.isActive('italic') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.italic ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Italic"
       >
         <Italic className="h-4 w-4" />
@@ -215,7 +330,7 @@ const MenuBar = ({
             editor.chain().focus().setTextAlign('left').run()
           }
         }}
-        className={editor.isActive({ textAlign: 'left' }) || editor.isActive('customImage', { textAlign: 'left' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.alignLeft || toolbarState.imgLeft ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Align Left"
       >
         <AlignLeft className="h-4 w-4" />
@@ -231,7 +346,7 @@ const MenuBar = ({
             editor.chain().focus().setTextAlign('center').run()
           }
         }}
-        className={editor.isActive({ textAlign: 'center' }) || editor.isActive('customImage', { textAlign: 'center' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.alignCenter || toolbarState.imgCenter ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Align Center"
       >
         <AlignCenter className="h-4 w-4" />
@@ -247,7 +362,7 @@ const MenuBar = ({
             editor.chain().focus().setTextAlign('right').run()
           }
         }}
-        className={editor.isActive({ textAlign: 'right' }) || editor.isActive('customImage', { textAlign: 'right' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.alignRight || toolbarState.imgRight ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Align Right"
       >
         <AlignRight className="h-4 w-4" />
@@ -266,7 +381,7 @@ const MenuBar = ({
               editor.chain().focus().setTextAlign('justify').run()
             }
           }}
-          className={`${justifyMenuOpen ? 'rounded-r-none pr-1' : ''} ${editor.isActive({ textAlign: 'justify' }) || editor.isActive('customImage', { textAlign: 'justify' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}`}
+          className={`${justifyMenuOpen ? 'rounded-r-none pr-1' : ''} ${toolbarState.alignJustify || toolbarState.imgJustify ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}`}
           title="Justify Align (Ctrl+J)"
         >
           <AlignJustify className="h-4 w-4" />
@@ -322,14 +437,14 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={onOpenTableModal}
-        className={editor.isActive('table') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.table ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Insert Table (Rows & Columns)"
       >
         <Table2 className="h-4 w-4" />
       </Button>
 
       {/* Active Table Quick Helpers in MenuBar */}
-      {editor.isActive('table') && (
+      {toolbarState.table && (
         <div className="flex items-center gap-1 bg-primary/10 border border-primary/20 rounded-lg px-1.5 py-0.5">
           <Button
             type="button"
@@ -362,7 +477,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={onOpenLinkModal}
-        className={editor.isActive('link') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.link ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Insert or Edit Link (Ctrl+K)"
       >
         <LinkIcon className="h-4 w-4" />
@@ -372,7 +487,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().unsetLink().run()}
-        disabled={!editor.isActive('link')}
+        disabled={!toolbarState.link}
         className="hover:bg-muted/80"
         title="Remove Link"
       >
@@ -387,7 +502,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().setParagraph().run()}
-        className={editor.isActive('paragraph') && !editor.isActive('heading') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.paragraph ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Paragraph"
       >
         <Pilcrow className="h-4 w-4" />
@@ -397,7 +512,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        className={editor.isActive('heading', { level: 1 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.h1 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Heading 1"
       >
         <Heading1 className="h-4 w-4" />
@@ -407,7 +522,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={editor.isActive('heading', { level: 2 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.h2 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Heading 2 (H2)"
       >
         <Heading2 className="h-4 w-4" />
@@ -417,7 +532,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        className={editor.isActive('heading', { level: 3 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.h3 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Heading 3 (H3)"
       >
         <Heading3 className="h-4 w-4" />
@@ -427,7 +542,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
-        className={editor.isActive('heading', { level: 4 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.h4 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Heading 4 (H4)"
       >
         <Heading4 className="h-4 w-4" />
@@ -437,7 +552,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleHeading({ level: 5 }).run()}
-        className={editor.isActive('heading', { level: 5 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.h5 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Heading 5 (H5)"
       >
         <Heading5 className="h-4 w-4" />
@@ -447,7 +562,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleHeading({ level: 6 }).run()}
-        className={editor.isActive('heading', { level: 6 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.h6 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Heading 6 (H6)"
       >
         <Heading6 className="h-4 w-4" />
@@ -460,7 +575,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={editor.isActive('bulletList') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.bulletList ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Bullet List"
       >
         <List className="h-4 w-4" />
@@ -470,7 +585,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={editor.isActive('orderedList') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.orderedList ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Numbered List"
       >
         <ListOrdered className="h-4 w-4" />
@@ -480,7 +595,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        className={editor.isActive('blockquote') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={toolbarState.blockquote ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Blockquote"
       >
         <Quote className="h-4 w-4" />
@@ -493,7 +608,7 @@ const MenuBar = ({
           type="color"
           onInput={(event) => applyEditorTextColor(editor, (event.target as HTMLInputElement).value)}
           onChange={(event) => applyEditorTextColor(editor, event.target.value)}
-          value={rgbToHex(editor.getAttributes('textStyle').color)}
+          value={toolbarState.textColor}
           className="w-6 h-6 p-0 border border-border rounded cursor-pointer shrink-0 bg-transparent"
           title="Text Color"
         />
@@ -502,7 +617,7 @@ const MenuBar = ({
           variant="ghost"
           size="sm"
           onClick={() => editor.chain().focus().toggleHighlight({ color: '#ffcc00' }).run()}
-          className={editor.isActive('highlight') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+          className={toolbarState.highlight ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
           title="Highlight Text"
         >
           <Highlighter className="h-4 w-4" />
@@ -533,7 +648,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().undo().run()}
-        disabled={!editor.can().undo()}
+        disabled={!toolbarState.canUndo}
         className="hover:bg-muted/80"
         title="Undo"
       >
@@ -544,7 +659,7 @@ const MenuBar = ({
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().redo().run()}
-        disabled={!editor.can().redo()}
+        disabled={!toolbarState.canRedo}
         className="hover:bg-muted/80"
         title="Redo"
       >
@@ -622,9 +737,16 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
     }
   }, [initialContentState, onChange])
 
-  const editor = useEditor({
-    shouldRerenderOnTransaction: true,
-    extensions: [
+  const selectedImageRef = React.useRef<string | null>(selectedImage)
+  React.useEffect(() => {
+    selectedImageRef.current = selectedImage
+  }, [selectedImage])
+
+  const editorRef = React.useRef<Editor | null>(null)
+  const handleOpenLinkModalRef = React.useRef<() => void>(() => {})
+
+  const extensions = React.useMemo(
+    () => [
       StarterKit.configure({
         link: false, // Managed by CustomLink
         heading: {
@@ -665,14 +787,17 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
       }),
       TableExitPlugin,
     ],
-    content: initialContentState.cleaned,
-    editorProps: {
+    []
+  )
+
+  const editorProps = React.useMemo(
+    () => ({
       attributes: {
         class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl prose-invert dark:prose-invert text-white caret-white [--tw-prose-body:#ffffff] [--tw-prose-invert-body:#ffffff] [--tw-prose-headings:#ffffff] [--tw-prose-invert-headings:#ffffff] [--tw-prose-bold:#ffffff] [--tw-prose-invert-bold:#ffffff] [--tw-prose-quotes:#ffffff] [--tw-prose-invert-quotes:#ffffff] [--tw-prose-counters:#ffffff] [--tw-prose-invert-counters:#ffffff] [--tw-prose-bullets:#ffffff] [--tw-prose-invert-bullets:#ffffff] [--tw-prose-code:#ffffff] [--tw-prose-invert-code:#ffffff] [--tw-prose-captions:#e5e7eb] [--tw-prose-invert-captions:#e5e7eb] focus:outline-none min-h-[500px] p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
       },
-      transformPastedHTML: (html) => sanitizePastedHtml(html),
+      transformPastedHTML: (html: string) => sanitizePastedHtml(html),
       handleDOMEvents: {
-        contextmenu: (view, event) => {
+        contextmenu: (view: EditorView, event: MouseEvent) => {
           const target = event.target as HTMLElement | null
           const tableElement = target?.closest('table')
           if (tableElement) {
@@ -691,15 +816,15 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
           return false
         },
       },
-      handleKeyDown: (view, event) => {
+      handleKeyDown: (view: EditorView, event: KeyboardEvent) => {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault()
-          handleOpenLinkModal()
+          handleOpenLinkModalRef.current()
           return true
         }
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'j') {
           event.preventDefault()
-          editor?.chain().focus().setTextAlign('justify').run()
+          editorRef.current?.chain().focus().setTextAlign('justify').run()
           return true
         }
 
@@ -753,7 +878,7 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
 
         return false
       },
-      handlePaste: (view, event) => {
+      handlePaste: (view: EditorView, event: ClipboardEvent) => {
         if (event.clipboardData?.files?.length) {
           return false
         }
@@ -769,13 +894,13 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
             const textStyleMark = view.state.schema.marks.textStyle
             if (textStyleMark) {
               const activeMarks = tr.storedMarks ?? view.state.selection.$from.marks()
-              const activeTextStyle = activeMarks.find((mark) => mark.type === textStyleMark)
+              const activeTextStyle = activeMarks.find((mark: ProseMirrorMark) => mark.type === textStyleMark)
               if (activeTextStyle?.attrs?.color && isDarkOrUnreadableTextColor(activeTextStyle.attrs.color)) {
                 const restAttrs = Object.fromEntries(
                   Object.entries(activeTextStyle.attrs).filter(([key]) => key !== 'color')
                 )
                 const hasOtherAttrs = Object.values(restAttrs).some(Boolean)
-                const cleanedMarks = activeMarks.flatMap((mark) => {
+                const cleanedMarks = activeMarks.flatMap((mark: ProseMirrorMark) => {
                   if (mark.type !== textStyleMark) return [mark]
                   return hasOtherAttrs ? [textStyleMark.create(restAttrs)] : []
                 })
@@ -790,13 +915,21 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
         
         return false
       }
-    },
+    }),
+    []
+  )
+
+  const editor = useEditor({
+    extensions,
+    content: initialContentState.cleaned,
+    editorProps,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML())
     },
   })
 
   React.useEffect(() => {
+    editorRef.current = editor
     if (editor && typeof window !== 'undefined') {
       (window as any).__tiptapEditor = editor
     }
@@ -813,6 +946,19 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
     })
     setLinkModalOpen(true)
   }, [editor])
+
+  React.useEffect(() => {
+    handleOpenLinkModalRef.current = handleOpenLinkModal
+  }, [handleOpenLinkModal])
+
+  const bubbleMenuShouldShow = React.useCallback(
+    ({ editor: ed, state }: { editor: Editor; state: EditorState }) => {
+      if (selectedImageRef.current !== null || ed.isActive('customImage')) return true
+      if (ed.isActive('table') || state.selection.empty) return false
+      return true
+    },
+    []
+  )
 
   const handleApplyLink = React.useCallback(
     ({ href, target, rel }: { href: string; target: string | null; rel: string | null }) => {
@@ -857,11 +1003,7 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
       {editor && (
         <BubbleMenu
           editor={editor}
-          shouldShow={({ editor, state }) => {
-            if (selectedImage !== null || editor.isActive('customImage')) return true
-            if (editor.isActive('table') || state.selection.empty) return false
-            return true
-          }}
+          shouldShow={bubbleMenuShouldShow}
           className="flex flex-wrap max-w-2xl bg-popover text-popover-foreground shadow-lg border rounded-xl overflow-hidden p-1 gap-1 items-center z-50"
         >
           {selectedImage !== null && (
@@ -1061,14 +1203,7 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
           <div className="w-px h-6 bg-border mx-1" />
 
           <div className="flex items-center gap-1 relative mx-1">
-            <input
-              type="color"
-              onInput={(event) => applyEditorTextColor(editor, (event.target as HTMLInputElement).value)}
-              onChange={(event) => applyEditorTextColor(editor, event.target.value)}
-              value={rgbToHex(editor.getAttributes('textStyle').color)}
-              className="w-6 h-6 p-0 border border-border rounded cursor-pointer shrink-0 bg-transparent"
-              title="Text Color"
-            />
+            <BubbleMenuColorInput editor={editor} />
           </div>
 
           <div className="w-px h-6 bg-border mx-1" />
