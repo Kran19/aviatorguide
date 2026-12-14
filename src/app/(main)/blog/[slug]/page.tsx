@@ -31,6 +31,7 @@ import {
 } from "@/lib/seo/schema"
 import Link from "next/link"
 import { Calendar, Clock } from "lucide-react"
+import { stripDarkColorsFromHtmlString } from "@/lib/editor-color"
 
 export const dynamic = "force-dynamic"
 
@@ -323,9 +324,9 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
         />
       </div>
 
-      {/* Article Content Body (Unmangled HTML) */}
-      <main className="max-w-4xl mx-auto prose prose-invert prose-emerald lg:prose-lg leading-relaxed text-white [--tw-prose-body:#ffffff] [--tw-prose-invert-body:#ffffff] [--tw-prose-headings:#ffffff] [--tw-prose-invert-headings:#ffffff] [--tw-prose-bold:#ffffff] [--tw-prose-invert-bold:#ffffff] w-full overflow-hidden">
-        <div dangerouslySetInnerHTML={{ __html: post.content || "" }} />
+      {/* Article Content Body (Unmangled HTML, unreadable dark inline colors stripped safely) */}
+      <main className="max-w-4xl mx-auto prose prose-invert prose-emerald lg:prose-lg leading-relaxed text-white [--tw-prose-body:#ffffff] [--tw-prose-invert-body:#ffffff] [--tw-prose-headings:#ffffff] [--tw-prose-invert-headings:#ffffff] [--tw-prose-bold:#ffffff] [--tw-prose-invert-bold:#ffffff] [--tw-prose-quotes:#ffffff] [--tw-prose-invert-quotes:#ffffff] [--tw-prose-counters:#ffffff] [--tw-prose-invert-counters:#ffffff] [--tw-prose-bullets:#ffffff] [--tw-prose-invert-bullets:#ffffff] w-full overflow-hidden">
+        <div dangerouslySetInnerHTML={{ __html: stripDarkColorsFromHtmlString(post.content || "") }} />
       </main>
 
       {/* Author Profile Bio Card */}

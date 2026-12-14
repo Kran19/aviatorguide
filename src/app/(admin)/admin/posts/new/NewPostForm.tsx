@@ -50,6 +50,7 @@ export default function NewPostForm({ userRole, categories, authors = [] }: { us
   }, [])
 
   React.useEffect(() => {
+    if (!isLoaded) return
     const timeout = setTimeout(() => {
       localStorage.setItem("newPostDraft", JSON.stringify({
         content,
@@ -60,7 +61,7 @@ export default function NewPostForm({ userRole, categories, authors = [] }: { us
       }))
     }, 1000)
     return () => clearTimeout(timeout)
-  }, [content, featuredImageUrl, playImageUrl, formDataState, faqs])
+  }, [isLoaded, content, featuredImageUrl, playImageUrl, formDataState, faqs])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormDataState(prev => ({ ...prev, [e.target.name]: e.target.value }))

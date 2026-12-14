@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useEditor, EditorContent } from '@tiptap/react'
+import { useEditor, EditorContent, type Editor } from '@tiptap/react'
 import { BubbleMenu } from '@tiptap/react/menus'
 import StarterKit from '@tiptap/starter-kit'
 import { CustomImage } from './CustomImage'
@@ -53,6 +53,13 @@ import { LinkModal } from './LinkModal'
 import { TableModal } from './TableModal'
 import { TableContextMenu, insertParagraphAfterTable, insertParagraphBeforeTable } from './TableContextMenu'
 import { TableExitPlugin } from './TableExitPlugin'
+import {
+  DEFAULT_TEXT_COLOR,
+  isDarkOrUnreadableTextColor,
+  rgbToHex,
+  sanitizePastedHtml,
+  stripDarkColorsFromHtmlString,
+} from '@/lib/editor-color'
 
 interface RichTextEditorProps {
   content: string
@@ -98,25 +105,49 @@ const CustomLink = LinkExtension.extend({
   },
 })
 
-const DEFAULT_TEXT_COLOR = '#ffffff'
-
-const rgbToHex = (color?: string) => {
-  if (!color) return DEFAULT_TEXT_COLOR
-  const trimmed = color.trim().toLowerCase()
-  if (trimmed === 'white') return '#ffffff'
-  if (trimmed === 'black') return '#000000'
-  if (trimmed.startsWith('#')) {
-    if (trimmed.length === 4) {
-      return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`
+type ColorAttributeEntry = {
+  types?: string[]
+  attributes?: {
+    color?: {
+      parseHTML?: (element: HTMLElement) => string | null | undefined
+      [key: string]: unknown
     }
-    return trimmed
+    [key: string]: unknown
   }
-  const match = trimmed.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/)
-  if (!match) return DEFAULT_TEXT_COLOR
-  const r = parseInt(match[1], 10).toString(16).padStart(2, '0')
-  const g = parseInt(match[2], 10).toString(16).padStart(2, '0')
-  const b = parseInt(match[3], 10).toString(16).padStart(2, '0')
-  return `#${r}${g}${b}`
+}
+
+const CustomColor = Color.extend({
+  addGlobalAttributes() {
+    const parentAttributes = (this.parent?.() ?? []) as ColorAttributeEntry[]
+    return parentAttributes.map((entry) => {
+      const colorAttr = entry?.attributes?.color
+      if (!colorAttr) return entry
+      return {
+        ...entry,
+        attributes: {
+          ...entry.attributes,
+          color: {
+            ...colorAttr,
+            parseHTML: (element: HTMLElement) => {
+              const rawColor = colorAttr.parseHTML?.(element)
+              if (!rawColor || isDarkOrUnreadableTextColor(rawColor)) {
+                return null
+              }
+              return rawColor
+            },
+          },
+        },
+      }
+    })
+  },
+})
+
+const applyEditorTextColor = (editor: Editor, value: string) => {
+  if (value.toLowerCase() === DEFAULT_TEXT_COLOR && !editor.isActive('link')) {
+    editor.chain().focus().unsetColor().run()
+    return
+  }
+  editor.chain().focus().setColor(value).run()
 }
 
 const MenuBar = ({
@@ -460,8 +491,8 @@ const MenuBar = ({
       <div className="flex items-center gap-1 relative">
         <input
           type="color"
-          onInput={(event) => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
-          onChange={(event) => editor.chain().focus().setColor(event.target.value).run()}
+          onInput={(event) => applyEditorTextColor(editor, (event.target as HTMLInputElement).value)}
+          onChange={(event) => applyEditorTextColor(editor, event.target.value)}
           value={rgbToHex(editor.getAttributes('textStyle').color)}
           className="w-6 h-6 p-0 border border-border rounded cursor-pointer shrink-0 bg-transparent"
           title="Text Color"
@@ -575,7 +606,24 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
     }
   }, [])
 
+  // Normalize legacy dark/black inline text colors on load without dropping any text or formatting.
+  const [initialContentState] = React.useState(() => ({
+    raw: content,
+    cleaned: stripDarkColorsFromHtmlString(content),
+  }))
+  const syncedInitialContentRef = React.useRef(false)
+
+  React.useEffect(() => {
+    if (!syncedInitialContentRef.current) {
+      syncedInitialContentRef.current = true
+      if (initialContentState.cleaned !== initialContentState.raw) {
+        onChange(initialContentState.cleaned)
+      }
+    }
+  }, [initialContentState, onChange])
+
   const editor = useEditor({
+    shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
         link: false, // Managed by CustomLink
@@ -585,7 +633,7 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
       }),
       CustomImage,
       TextStyle,
-      Color,
+      CustomColor,
       TextAlign.configure({
         types: ['heading', 'paragraph', 'customImage'],
         alignments: ['left', 'center', 'right', 'justify'],
@@ -617,19 +665,12 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
       }),
       TableExitPlugin,
     ],
-    content,
+    content: initialContentState.cleaned,
     editorProps: {
       attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl prose-invert dark:prose-invert text-white [--tw-prose-body:#ffffff] [--tw-prose-invert-body:#ffffff] [--tw-prose-headings:#ffffff] [--tw-prose-invert-headings:#ffffff] [--tw-prose-bold:#ffffff] [--tw-prose-invert-bold:#ffffff] focus:outline-none min-h-[500px] p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
+        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl prose-invert dark:prose-invert text-white caret-white [--tw-prose-body:#ffffff] [--tw-prose-invert-body:#ffffff] [--tw-prose-headings:#ffffff] [--tw-prose-invert-headings:#ffffff] [--tw-prose-bold:#ffffff] [--tw-prose-invert-bold:#ffffff] [--tw-prose-quotes:#ffffff] [--tw-prose-invert-quotes:#ffffff] [--tw-prose-counters:#ffffff] [--tw-prose-invert-counters:#ffffff] [--tw-prose-bullets:#ffffff] [--tw-prose-invert-bullets:#ffffff] [--tw-prose-code:#ffffff] [--tw-prose-invert-code:#ffffff] [--tw-prose-captions:#e5e7eb] [--tw-prose-invert-captions:#e5e7eb] focus:outline-none min-h-[500px] p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
       },
-      transformPastedHTML: (html) => {
-        // Strip pure black inline text colors from pasted rich text (e.g. Google Docs, Word)
-        // so pasted text inherits the default white color instead of becoming invisible on dark backgrounds.
-        return html.replace(
-          /(^|[\s;"'])color\s*:\s*(?:#000000|#000\b|black\b|windowtext\b|rgb\(\s*0\s*,\s*0\s*,\s*0\s*\)|rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*[0-9.]+\s*\))(?:\s*!important)?\s*;?/gi,
-          '$1'
-        )
-      },
+      transformPastedHTML: (html) => sanitizePastedHtml(html),
       handleDOMEvents: {
         contextmenu: (view, event) => {
           const target = event.target as HTMLElement | null
@@ -718,11 +759,31 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
         }
         
         const text = event.clipboardData?.getData('text/plain')
-        if (text) {
+        const html = event.clipboardData?.getData('text/html') ?? ''
+        const hasStructuralHtml = /<(?:a\b[^>]*href=|img\b[^>]*src=|table\b|tr\b|td\b|th\b|ul\b|ol\b|h[1-6]\b)/i.test(html)
+        if (text && !hasStructuralHtml) {
           const normalized = text.replace(/\r\n/g, '\n')
           if (!normalized.includes('\n')) {
             event.preventDefault()
-            view.dispatch(view.state.tr.insertText(normalized))
+            const tr = view.state.tr
+            const textStyleMark = view.state.schema.marks.textStyle
+            if (textStyleMark) {
+              const activeMarks = tr.storedMarks ?? view.state.selection.$from.marks()
+              const activeTextStyle = activeMarks.find((mark) => mark.type === textStyleMark)
+              if (activeTextStyle?.attrs?.color && isDarkOrUnreadableTextColor(activeTextStyle.attrs.color)) {
+                const restAttrs = Object.fromEntries(
+                  Object.entries(activeTextStyle.attrs).filter(([key]) => key !== 'color')
+                )
+                const hasOtherAttrs = Object.values(restAttrs).some(Boolean)
+                const cleanedMarks = activeMarks.flatMap((mark) => {
+                  if (mark.type !== textStyleMark) return [mark]
+                  return hasOtherAttrs ? [textStyleMark.create(restAttrs)] : []
+                })
+                tr.setStoredMarks(cleanedMarks)
+              }
+            }
+            tr.insertText(normalized)
+            view.dispatch(tr)
             return true
           }
         }
@@ -1002,8 +1063,8 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
           <div className="flex items-center gap-1 relative mx-1">
             <input
               type="color"
-              onInput={(event) => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
-              onChange={(event) => editor.chain().focus().setColor(event.target.value).run()}
+              onInput={(event) => applyEditorTextColor(editor, (event.target as HTMLInputElement).value)}
+              onChange={(event) => applyEditorTextColor(editor, event.target.value)}
               value={rgbToHex(editor.getAttributes('textStyle').color)}
               className="w-6 h-6 p-0 border border-border rounded cursor-pointer shrink-0 bg-transparent"
               title="Text Color"
