@@ -51,7 +51,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { MediaLibraryModal } from './MediaLibraryModal'
-import { LinkModal } from './LinkModal'
+import { isAllowedUrl } from './LinkModal'
 import { TableModal } from './TableModal'
 import { TableContextMenu, insertParagraphAfterTable, insertParagraphBeforeTable } from './TableContextMenu'
 import { TableExitPlugin } from './TableExitPlugin'
@@ -677,20 +677,6 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
   const [imageHeight, setImageHeight] = React.useState('auto')
   const [imageFloat, setImageFloat] = React.useState('none')
 
-  // Link Modal State
-  const [linkModalOpen, setLinkModalOpen] = React.useState(false)
-  const [linkModalData, setLinkModalData] = React.useState<{
-    href: string
-    target: string | null
-    rel: string | null
-    isActive: boolean
-  }>({
-    href: '',
-    target: null,
-    rel: null,
-    isActive: false,
-  })
-
   // Table Modal & Context Menu State
   const [tableModalOpen, setTableModalOpen] = React.useState(false)
   const [tableContextMenu, setTableContextMenu] = React.useState<{ x: number; y: number } | null>(null)
@@ -938,13 +924,45 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
   const handleOpenLinkModal = React.useCallback(() => {
     if (!editor) return
     const attrs = editor.getAttributes('link')
-    setLinkModalData({
-      href: attrs.href || '',
-      target: attrs.target || null,
-      rel: attrs.rel || null,
-      isActive: editor.isActive('link'),
-    })
-    setLinkModalOpen(true)
+    const previousUrl = typeof attrs.href === 'string' ? attrs.href : ''
+    const entered = window.prompt('URL', previousUrl)
+
+    if (entered === null) return
+
+    const trimmed = entered.trim()
+    if (!trimmed) {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run()
+      return
+    }
+
+    if (!isAllowedUrl(trimmed)) {
+      toast.error('Unsafe link protocol (javascript:, data:, vbscript: are blocked)')
+      return
+    }
+
+    if (editor.state.selection.empty && !editor.isActive('link')) {
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type: 'text',
+          text: trimmed,
+          marks: [{ type: 'link', attrs: { href: trimmed } }],
+        })
+        .run()
+      return
+    }
+
+    editor
+      .chain()
+      .focus()
+      .extendMarkRange('link')
+      .setLink({
+        href: trimmed,
+        target: attrs.target || undefined,
+        rel: attrs.rel || undefined,
+      })
+      .run()
   }, [editor])
 
   React.useEffect(() => {
@@ -958,23 +976,6 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
       return true
     },
     []
-  )
-
-  const handleApplyLink = React.useCallback(
-    ({ href, target, rel }: { href: string; target: string | null; rel: string | null }) => {
-      if (!editor) return
-      if (!href) {
-        editor.chain().focus().extendMarkRange('link').unsetLink().run()
-        return
-      }
-      editor
-        .chain()
-        .focus()
-        .extendMarkRange('link')
-        .setLink({ href, target: target || undefined, rel: rel || undefined })
-        .run()
-    },
-    [editor]
   )
 
   const handleRemoveLink = React.useCallback(() => {
@@ -1350,19 +1351,6 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
       <div className="flex-1 w-full relative min-h-[500px]">
         <EditorContent editor={editor} className="flex-1 w-full" />
       </div>
-
-
-      {/* Link Edit Dialog */}
-      <LinkModal
-        isOpen={linkModalOpen}
-        onClose={() => setLinkModalOpen(false)}
-        initialUrl={linkModalData.href}
-        initialTarget={linkModalData.target}
-        initialRel={linkModalData.rel}
-        isActive={linkModalData.isActive}
-        onApply={handleApplyLink}
-        onRemove={handleRemoveLink}
-      />
 
       {/* Table Insert Dialog */}
       <TableModal
